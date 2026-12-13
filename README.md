@@ -113,6 +113,24 @@ app de sistema; también puede compilarse e instalarse por separado.
   entra corriente (negociación PD/PE fallida o cable defectuoso).
 - Gestión del temporizador de seguridad de carga del vendor.
 
+### Keeper de batería
+- **Pausa con histéresis**: corta la carga al llegar al porcentaje o a la
+  temperatura configurados y la reanuda al bajar por debajo de umbrales propios
+  (si los de reanudación son iguales o superiores, el daemon los corrige
+  automáticamente). Nunca corta sin cargador y siempre restaura al desenchufar,
+  al desactivar o al reiniciar, también si el daemon murió con el corte pendiente.
+- **Carga directa al calentarse**: si el modo calor está activo y la batería pasa
+  del umbral con cargador, fuerza el nodo seguro de carga directa, guarda la
+  preferencia previa del usuario y la restaura al enfriar o al desactivar el
+  modo. No toca nodos de riesgo.
+- **Refresco de pantalla**: baja `peak/min_refresh_rate` al calor y restaura los
+  valores originales al enfriar.
+- **Avisos y trazabilidad**: avisa de temperatura alta y de subida rápida
+  (umbral y ventana de tiempo), con historial CSV/JSON y estado en la app. El
+  aviso incluye la causa (porcentaje, temperatura, modo calor, nodo).
+- Implementación original en Rust (`keeper.rs`), sin código de HyperCool
+  (GPL-3.0); comparte el enfoque conceptual de detección/verificación/restauración.
+
 ### Herramientas del sistema
 - Escáner LAN (ARP + ping), uso de apps, permisos (appops), recorte `fstrim`,
   limpieza de cachés, clips de pantalla, copia de seguridad y consola de registro.
@@ -132,7 +150,7 @@ Más vistas: [Controles por tarjetas](docs/screenshots/03-controles.png) · [Ene
 
 ## Actualización desde la app
 
-La companion **0.9.11** incluye una pestaña **Ajustes > Actualizar** y un chequeo
+La companion **0.9.13** incluye una pestaña **Ajustes > Actualizar** y un chequeo
 silencioso al abrir la app (máximo una vez cada 6 h). Consulta la última release
 de GitHub (`releases/latest`), muestra la versión de app y de módulo disponible,
 los cambios y dos acciones:
@@ -142,10 +160,10 @@ los cambios y dos acciones:
 - **Descargar ZIP**: baja el módulo para flashearlo en Magisk/KernelSU
   (Modules > Install from storage) y reiniciar.
 
-La comparación usa versiones semánticas (0.9.11 vs 0.9.10, etc.). Requiere
+La comparación usa versiones semánticas (0.9.13 vs 0.9.12, etc.). Requiere
 internet; si no hay conexión, la app indica que no pudo comprobar. Los archivos
-se guardan en `Download/` con el nombre del activo (`IAOptimizer-v0.9.11.apk`,
-`IA_Optimizer-v0.9.8.zip`).
+se guardan en `Download/` con el nombre del activo (`IAOptimizer-v0.9.13.apk`,
+`IA_Optimizer-v0.9.11.zip`).
 
 ## Requisitos
 

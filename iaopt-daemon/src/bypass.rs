@@ -10,6 +10,7 @@ use std::io::Write;
 
 const CFG: &str = "/data/adb/ia_optimizer/bypass.json";
 
+#[derive(Clone, Copy)]
 pub struct Node {
     pub path: &'static str,
     pub desc: &'static str,
@@ -86,13 +87,133 @@ fn cfg_num(key: &str, default: u32) -> u32 {
 }
 
 fn cfg_set(node: &str, enabled: bool, threshold: u32) {
+    cfg_write(node, enabled, threshold, "");
+}
+
+/// Escribe la config conservando los campos extra del modo calor
+/// (keeper_override, keeper_node, preferencias guardadas).
+fn cfg_write(node: &str, enabled: bool, threshold: u32, extra: &str) {
+    let comma = if extra.is_empty() { String::new() } else { format!(",{}", extra) };
     let body = format!(
-        "{{\"node\":{},\"enabled\":{},\"threshold\":{}}}\n",
+        "{{\"node\":{},\"enabled\":{},\"threshold\":{}{}}}\n",
         json_str(node),
         enabled,
-        threshold
+        threshold,
+        comma
     );
     let _ = fs::write(CFG, body);
+}
+
+/// ¿El modo calor está manteniendo la carga directa por encima del usuario?
+pub fn keeper_override() -> bool {
+    cfg_get("keeper_override")
+        .map(|s| s == "true")
+        .unwrap_or(false)
+}
+
+/// Nodo y preferencia guardados antes de que el modo calor tomara el nodo.
+fn keeper_pref() -> (String, bool, u32) {
+    let node = cfg_get("keeper_node")
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| cfg_get("node").unwrap_or_default());
+    let enabled = cfg_get("keeper_pref_enabled")
+        .map(|s| s == "true")
+        .unwrap_or(false);
+    let threshold = cfg_get("keeper_pref_threshold")
+        .and_then(|v| v.parse::<u32>().ok())
+        .unwrap_or_else(|| cfg_num("threshold", 80));
+    (node, enabled, threshold)
+}
+
+/// Primer nodo seguro y escribible, preferiendo el configurado.
+pub fn best_node() -> Option<&'static Node> {
+    let cfg_node = cfg_get("node").unwrap_or_default();
+    if let Some(n) = node_by_path(&cfg_node) {
+        if !n.risky && is_writable(std::path::Path::new(n.path)) {
+            return Some(n);
+        }
+    }
+    NODES.iter().find(|n| {
+        !n.risky
+            && std::path::Path::new(n.path).exists()
+            && is_writable(std::path::Path::new(n.path))
+    })
+}
+
+/// Activa la carga directa sin pasar por el umbral de porcentaje y sin
+/// alterar la preferencia del usuario; lo guarda para poder restaurarla.
+pub fn force_on(path: &str) -> (bool, String) {
+    if keeper_override() {
+        return (true, "modo calor ya activo".into());
+    }
+    let node_path = if path.is_empty() {
+        cfg_get("node").unwrap_or_default()
+    } else {
+        path.to_string()
+    };
+    let Some(n) = node_by_path(&node_path).or_else(best_node) else {
+        return (false, "no hay un nodo de carga compatible".into());
+    };
+    if n.risky {
+        return (false, "nodo de riesgo: el modo calor no lo usa".into());
+    }
+    if !charger_connected() {
+        return (false, "conecta el cargador para activar la carga directa".into());
+    }
+    let p = std::path::Path::new(n.path);
+    if !is_writable(p) {
+        return (false, "el nodo no es escribible".into());
+    }
+    if !write_verify(p, n.on) {
+        return (false, "el nodo no sostuvo el cambio".into());
+    }
+    let pct = crate::telemetry::sample(false).bat_pct.unwrap_or(0);
+    let (pref_enabled, pref_thr) = if keeper_override() {
+        let (_, e, t) = keeper_pref();
+        (e, t)
+    } else {
+        (
+            cfg_get("enabled").map(|s| s == "true").unwrap_or(false),
+            cfg_num("threshold", 80),
+        )
+    };
+    let extra = format!(
+        "\"keeper_override\":true,\"keeper_node\":{},\"keeper_pref_enabled\":{},\"keeper_pref_threshold\":{}",
+        json_str(&n.path), pref_enabled, pref_thr
+    );
+    cfg_write(&n.path, false, pref_thr, &extra);
+    crate::journal::append_note(
+        "keeper",
+        &format!("carga directa por calor activada en {} (batería {}%)", n.path, pct),
+    );
+    (
+        true,
+        format!("carga directa activada en {} (batería {}%)", n.path, pct),
+    )
+}
+
+/// Libera la carga directa del modo calor y restaura el nodo/preferencia
+/// originales. Si no hay modo calor, no cambia nada.
+pub fn release_override() -> (bool, String) {
+    if !keeper_override() {
+        return (true, "modo calor no activo".into());
+    }
+    let (pref_node, pref_enabled, pref_thr) = keeper_pref();
+    let Some(n) = node_by_path(&pref_node).or_else(best_node) else {
+        return (false, "no hay nodo para restaurar".into());
+    };
+    let p = std::path::Path::new(n.path);
+    let ok = is_writable(p) && write_verify(p, n.off);
+    cfg_write(&pref_node, pref_enabled, pref_thr, "\"keeper_override\":false");
+    if ok {
+        crate::journal::append_note(
+            "keeper",
+            "carga directa por calor desactivada: se restauró el estado previo",
+        );
+        (true, "modo calor desactivado y carga restaurada".into())
+    } else {
+        (false, "no se pudo restaurar el nodo de carga".into())
+    }
 }
 
 fn json_str(s: &str) -> String {
@@ -230,6 +351,11 @@ pub fn set_threshold(v: u32) -> (bool, String) {
 
 /// Aplica bypass en el nodo indicado (o en el guardado).
 pub fn set(enabled: bool, path: Option<&str>) -> (bool, String) {
+    // Si el modo calor tiene el nodo, el usuario primero cancela ese modo y
+    // luego aplica su preferencia (nunca quedan dos manos en el mismo nodo).
+    if keeper_override() {
+        let _ = release_override();
+    }
     let node_path = path
         .map(|s| s.to_string())
         .or_else(|| cfg_get("node"))
@@ -294,6 +420,11 @@ pub fn set(enabled: bool, path: Option<&str>) -> (bool, String) {
 /// activa; sin cargador o batería baja → desactiva, conservando la preferencia
 /// para volver a activarla cuando se cumplan las condiciones.
 pub fn autotick() {
+    // El modo calor mantiene el nodo y conoce la preferencia previa; no lo
+    // interrumpa el autotick del umbral de porcentaje.
+    if keeper_override() {
+        return;
+    }
     // Si el límite de carga gestiona el nodo, él manda: no pelearse.
     if crate::charge::manages_node() {
         return;

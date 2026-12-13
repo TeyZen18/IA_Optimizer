@@ -74,6 +74,7 @@ class ControlPanel(private val f: MotorsFragment) {
         ),
         "Térmica y potencia" to listOf(
             CardDef("termico", "Térmico", "Temperatura de control, objetivo y limitación", R.drawable.ic_thermo),
+            CardDef("keeper", "Keeper", "Calor, carga directa y pausa de batería", R.drawable.ic_battery),
             CardDef("fuerza", "Fuerza", "Batería, consumo real y carga directa", R.drawable.ic_battery),
             CardDef("mostrar", "Mostrar", "Renderizador, resolución y refresco", R.drawable.ic_phone)
         ),
@@ -167,6 +168,7 @@ class ControlPanel(private val f: MotorsFragment) {
         handler.removeCallbacks(periodic)
         removeGamesFragment()
         fuerzaViews.clear()
+        keeperViews.clear()
         openKey = null
         sub?.visibility = View.GONE
         scroll?.visibility = View.VISIBLE
@@ -183,6 +185,7 @@ class ControlPanel(private val f: MotorsFragment) {
         when (k) {
             "cpu", "gpu", "memoria", "sensibilidad", "almacenamiento", "red", "hud" -> {}
             "termico" -> paintTermico()
+            "keeper" -> updateKeeper()
             "fuerza" -> updateFuerza()
             "mostrar" -> thread { val d = RustBridge.displayJson(); ui { f.paintPantalla(d) } }
             "consola" -> paintConsola()
@@ -202,7 +205,7 @@ class ControlPanel(private val f: MotorsFragment) {
 
     private fun schedulePeriodic() {
         handler.removeCallbacks(periodic)
-        if (openKey in listOf("termico", "fuerza", "consola", "clips", "hud", "uso")) {
+        if (openKey in listOf("termico", "keeper", "fuerza", "consola", "clips", "hud", "uso")) {
             handler.postDelayed(periodic, 3000)
         }
     }
@@ -232,6 +235,7 @@ class ControlPanel(private val f: MotorsFragment) {
             "sensibilidad" -> paintKnobs("Sensibilidad", listOf("responsiveness"),
                 "Tu hardware no expone nodos de sensibilidad táctil ni de planificación ajustable. No se ofrece un control que no existiría.")
             "termico" -> paintTermico()
+            "keeper" -> paintKeeper()
             "fuerza" -> paintFuerza()
             "mostrar" -> paintMostrar()
             "almacenamiento" -> paintAlmacenamiento()
@@ -317,6 +321,8 @@ class ControlPanel(private val f: MotorsFragment) {
     // sin dejar ver ni editar nada.
     private val fuerzaViews = mutableMapOf<String, View>()
     private var syncingFuerza = false
+    private val keeperViews = mutableMapOf<String, View>()
+    private var syncingKeeper = false
 
     private fun fv(key: String): View? = fuerzaViews[key]
 
@@ -560,6 +566,308 @@ class ControlPanel(private val f: MotorsFragment) {
                         "Aprendiendo tu rutina · ${chg.optInt("unplugs", 0)} desconexiones registradas (mín. 3)"
                     }
                 syncingFuerza = false
+            }
+        }
+    }
+
+    private fun paintKeeper() {
+        keeperViews.clear()
+        val box = newBox()
+        box.addView(header("Keeper de batería"))
+        box.addView(
+            hint(
+                "Opt-in. Si la batería se calienta o llega al porcentaje, pausa la carga; con calor puede usar carga directa y bajar el refresco. Solo actúa con cargador y restaura al salir del modo."
+            )
+        )
+
+        val master = MaterialSwitch(ctx).apply {
+            text = "Keeper activo"
+            setTextColor(ctx.resources.getColor(R.color.text, null))
+            setOnCheckedChangeListener { _, on ->
+                if (syncingKeeper) return@setOnCheckedChangeListener
+                syncingKeeper = true
+                thread {
+                    val r = RustBridge.keeperSet("{\"enabled\":$on}")
+                    val ok = r.contains("\"ok\":true")
+                    syncingKeeper = false
+                    ui { toast(if (ok) "Keeper activado/desactivado" else "No se pudo cambiar el keeper"); updateKeeper() }
+                }
+            }
+        }
+        box.addView(master)
+        keeperViews["master"] = master
+
+        val pause = MaterialSwitch(ctx).apply {
+            text = "Pausar carga al calentarse o llenarse"
+            setTextColor(ctx.resources.getColor(R.color.text, null))
+            setOnCheckedChangeListener { _, on ->
+                if (syncingKeeper) return@setOnCheckedChangeListener
+                syncingKeeper = true
+                thread {
+                    RustBridge.post("/api/charge", JSONObject().put("pause_enabled", on).toString())
+                    syncingKeeper = false
+                    ui { updateKeeper() }
+                }
+            }
+        }
+        box.addView(pause)
+        keeperViews["pause"] = pause
+
+        val heat = MaterialSwitch(ctx).apply {
+            text = "Carga directa al calentarse"
+            setTextColor(ctx.resources.getColor(R.color.text, null))
+            setOnCheckedChangeListener { _, on ->
+                if (syncingKeeper) return@setOnCheckedChangeListener
+                syncingKeeper = true
+                thread {
+                    RustBridge.keeperSet("{\"heat_bypass\":$on}")
+                    syncingKeeper = false
+                    ui { updateKeeper() }
+                }
+            }
+        }
+        box.addView(heat)
+        keeperViews["heat"] = heat
+
+        box.addView(header("Umbrales"))
+        val pauseLevelVal = TextView(ctx).apply {
+            text = "Pausa al llegar a 80 %"
+            textSize = 12f
+            setTextColor(ctx.resources.getColor(R.color.text_dim, null))
+        }
+        box.addView(pauseLevelVal)
+        keeperViews["pause_level_val"] = pauseLevelVal
+        val pauseLevel = Slider(ctx).apply {
+            valueFrom = 50f
+            valueTo = 100f
+            stepSize = 5f
+            value = 80f
+            addOnSliderTouchListener(
+                object : Slider.OnSliderTouchListener {
+                    override fun onStartTrackingTouch(s: Slider) { interacting = true }
+                    override fun onStopTrackingTouch(s: Slider) {
+                        interacting = false
+                        pauseLevelVal.text = "Pausa al llegar a ${s.value.toInt()} %"
+                        thread {
+                            RustBridge.post("/api/charge", JSONObject().put("pause_level", s.value.toInt()).toString())
+                            updateKeeper()
+                        }
+                    }
+                }
+            )
+        }
+        box.addView(pauseLevel)
+        keeperViews["pause_level_slider"] = pauseLevel
+
+        val pauseTempVal = TextView(ctx).apply {
+            text = "Pausa al calentar a 42 °C"
+            textSize = 12f
+            setTextColor(ctx.resources.getColor(R.color.text_dim, null))
+        }
+        box.addView(pauseTempVal)
+        keeperViews["pause_temp_val"] = pauseTempVal
+        val pauseTemp = Slider(ctx).apply {
+            valueFrom = 25f
+            valueTo = 55f
+            stepSize = 1f
+            value = 42f
+            addOnSliderTouchListener(
+                object : Slider.OnSliderTouchListener {
+                    override fun onStartTrackingTouch(s: Slider) { interacting = true }
+                    override fun onStopTrackingTouch(s: Slider) {
+                        interacting = false
+                        pauseTempVal.text = "Pausa al calentar a ${s.value.toInt()} °C"
+                        thread {
+                            RustBridge.post("/api/charge", JSONObject().put("pause_temp_c", s.value.toDouble()).toString())
+                            updateKeeper()
+                        }
+                    }
+                }
+            )
+        }
+        box.addView(pauseTemp)
+        keeperViews["pause_temp_slider"] = pauseTemp
+
+        val heatTempVal = TextView(ctx).apply {
+            text = "Calor a 40 °C · reanuda a 38 °C"
+            textSize = 12f
+            setTextColor(ctx.resources.getColor(R.color.text_dim, null))
+        }
+        box.addView(heatTempVal)
+        keeperViews["heat_temp_val"] = heatTempVal
+        val heatTemp = Slider(ctx).apply {
+            valueFrom = 25f
+            valueTo = 55f
+            stepSize = 1f
+            value = 40f
+            addOnSliderTouchListener(
+                object : Slider.OnSliderTouchListener {
+                    override fun onStartTrackingTouch(s: Slider) { interacting = true }
+                    override fun onStopTrackingTouch(s: Slider) {
+                        interacting = false
+                        heatTempVal.text = "Calor a ${s.value.toInt()} °C · reanuda a ${(s.value - 2).toInt()} °C"
+                        thread {
+                            RustBridge.keeperSet(
+                                "{\"heat_temp_c\":${s.value.toDouble()},\"heat_resume_c\":${(s.value - 2).toDouble()}}"
+                            )
+                            updateKeeper()
+                        }
+                    }
+                }
+            )
+        }
+        box.addView(heatTemp)
+        keeperViews["heat_temp_slider"] = heatTemp
+
+        val refreshVal = TextView(ctx).apply {
+            text = "Refresco en calor: 60 Hz (0 = no cambiarlo)"
+            textSize = 12f
+            setTextColor(ctx.resources.getColor(R.color.text_dim, null))
+        }
+        box.addView(refreshVal)
+        keeperViews["refresh_val"] = refreshVal
+        val refresh = Slider(ctx).apply {
+            valueFrom = 0f
+            valueTo = 120f
+            stepSize = 30f
+            value = 60f
+            addOnSliderTouchListener(
+                object : Slider.OnSliderTouchListener {
+                    override fun onStartTrackingTouch(s: Slider) { interacting = true }
+                    override fun onStopTrackingTouch(s: Slider) {
+                        interacting = false
+                        refreshVal.text = "Refresco en calor: ${if (s.value <= 0f) "no cambiarlo" else "${s.value.toInt()} Hz"}"
+                        thread {
+                            RustBridge.keeperSet("{\"heat_refresh_hz\":${s.value.toInt()}}")
+                            updateKeeper()
+                        }
+                    }
+                }
+            )
+        }
+        box.addView(refresh)
+        keeperViews["refresh_slider"] = refresh
+
+        val tempRow = row(box, "Temperatura de batería", "—")
+        keeperViews["temp"] = tempRow.second
+        val pctRow = row(box, "Batería", "—")
+        keeperViews["pct"] = pctRow.second
+        val chargeRow = row(box, "Cargando", "—")
+        keeperViews["charging"] = chargeRow.second
+        val actionRow = row(box, "Acción actual", "—")
+        keeperViews["action"] = actionRow.second
+        val nodeRow = row(box, "Nodo / actuador", "—")
+        keeperViews["node"] = nodeRow.second
+        val sinceRow = row(box, "Último cambio", "—")
+        keeperViews["since"] = sinceRow.second
+        val pauseInfo = row(box, "Pausa configurada", "—")
+        keeperViews["pause_info"] = pauseInfo.second
+        val heatInfo = row(box, "Modo calor configurado", "—")
+        keeperViews["heat_info"] = heatInfo.second
+        val hist = TextView(ctx).apply {
+            text = "Sin cambios aún."
+            textSize = 11f
+            setTextColor(ctx.resources.getColor(R.color.text_dim, null))
+            setPadding(0, dp(8), 0, dp(8))
+        }
+        box.addView(hist)
+        keeperViews["history"] = hist
+
+        box.addView(button("Revisar ahora") {
+            it.isEnabled = false
+            thread {
+                RustBridge.keeperSet("{\"action\":\"test\"}")
+                ui {
+                    it.isEnabled = true
+                    toast("Revisión ejecutada")
+                    updateKeeper()
+                }
+            }
+        })
+        box.addView(button("Salir del modo calor") {
+            it.isEnabled = false
+            thread {
+                RustBridge.keeperSet("{\"action\":\"restore\"}")
+                ui {
+                    it.isEnabled = true
+                    toast("Modo calor cerrado y configuración restaurada")
+                    updateKeeper()
+                }
+            }
+        })
+
+        updateKeeper()
+    }
+
+    private fun updateKeeper() {
+        if (openKey != "keeper") return
+        thread {
+            val k = try { JSONObject(RustBridge.keeperStatus()) } catch (e: Exception) { JSONObject() }
+            val heat = k.optJSONObject("heat") ?: JSONObject()
+            val pause = k.optJSONObject("pause") ?: JSONObject()
+            val histArr = k.optJSONArray("history")
+            val sb = StringBuilder()
+            if (histArr != null) {
+                val sdf = SimpleDateFormat("HH:mm", Locale.getDefault())
+                for (i in 0 until histArr.length()) {
+                    val e = histArr.optJSONObject(i) ?: continue
+                    sb.append(sdf.format(Date(e.optLong("t") * 1000L))).append("  ")
+                    sb.append(e.optString("action")).append(" · ")
+                    sb.append(String.format(Locale.US, "%.1f °C", e.optDouble("temp_c", 0.0))).append(" · ")
+                    sb.append(e.optInt("pct", 0)).append(" %")
+                    val d = e.optString("detail", "")
+                    if (d.isNotEmpty()) sb.append(" · ").append(d)
+                    sb.append("\n")
+                }
+            }
+            ui {
+                if (openKey != "keeper") return@ui
+                syncingKeeper = true
+                (keeperViews["master"] as? MaterialSwitch)?.isChecked = k.optBoolean("enabled", false)
+                (keeperViews["pause"] as? MaterialSwitch)?.isChecked = pause.optBoolean("enabled", false)
+                (keeperViews["heat"] as? MaterialSwitch)?.isChecked = heat.optBoolean("bypass", false)
+                (keeperViews["temp"] as? TextView)?.text =
+                    String.format(Locale.US, "%.1f °C", k.optDouble("battery_temp_c", 0.0))
+                (keeperViews["pct"] as? TextView)?.text =
+                    "${k.optInt("battery_pct", 0)} %" + if (k.optBoolean("charging", false)) " · cargando" else " · en uso"
+                (keeperViews["charging"] as? TextView)?.text =
+                    if (k.optBoolean("charging", false)) "Sí" else "No"
+                (keeperViews["action"] as? TextView)?.text = when (k.optString("action")) {
+                    "bypass" -> "Carga directa activa"
+                    "pausa" -> "Carga pausada"
+                    else -> "En espera"
+                }
+                (keeperViews["node"] as? TextView)?.text =
+                    k.optString("node").ifEmpty { "—" }
+                val since = k.optLong("since", 0L)
+                (keeperViews["since"] as? TextView)?.text =
+                    if (since > 0) SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date(since * 1000L)) else "—"
+                (keeperViews["pause_info"] as? TextView)?.text =
+                    "Pausa: ${pause.optInt("level_pct", 0)}% / ${String.format(Locale.US, "%.0f °C", pause.optDouble("temp_c", 0.0))} · reanuda ${pause.optInt("resume_level_pct", 0)}% / ${String.format(Locale.US, "%.0f °C", pause.optDouble("resume_temp_c", 0.0))} °C"
+                (keeperViews["heat_info"] as? TextView)?.text =
+                    "Calor: ${String.format(Locale.US, "%.0f °C", heat.optDouble("temp_c", 0.0))} °C · reanuda ${String.format(Locale.US, "%.0f °C", heat.optDouble("resume_c", 0.0))} °C · refresco ${heat.optInt("refresh_hz", 0)} Hz"
+                (keeperViews["history"] as? TextView)?.text =
+                    if (sb.isEmpty()) "Sin cambios aún." else sb.toString().trimEnd()
+
+                if (!interacting) {
+                    (keeperViews["pause_level_slider"] as? Slider)?.value =
+                        pause.optInt("level_pct", 80).toFloat()
+                    (keeperViews["pause_temp_slider"] as? Slider)?.value =
+                        pause.optDouble("temp_c", 42.0).toFloat()
+                    (keeperViews["heat_temp_slider"] as? Slider)?.value =
+                        heat.optDouble("temp_c", 40.0).toFloat()
+                    (keeperViews["refresh_slider"] as? Slider)?.value =
+                        heat.optInt("refresh_hz", 60).toFloat()
+                    (keeperViews["pause_level_val"] as? TextView)?.text =
+                        "Pausa al llegar a ${pause.optInt("level_pct", 80)} %"
+                    (keeperViews["pause_temp_val"] as? TextView)?.text =
+                        "Pausa al calentar a ${String.format(Locale.US, "%.0f", pause.optDouble("temp_c", 42.0))} °C"
+                    (keeperViews["heat_temp_val"] as? TextView)?.text =
+                        "Calor a ${String.format(Locale.US, "%.0f", heat.optDouble("temp_c", 40.0))} °C · reanuda a ${String.format(Locale.US, "%.0f", heat.optDouble("resume_c", 38.0))} °C"
+                    (keeperViews["refresh_val"] as? TextView)?.text =
+                        "Refresco en calor: ${if (heat.optInt("refresh_hz", 60) <= 0) "no cambiarlo" else "${heat.optInt("refresh_hz", 60)} Hz"}"
+                }
+                syncingKeeper = false
             }
         }
     }

@@ -18,6 +18,7 @@ mod charge;
 mod device;
 mod fps;
 mod games;
+mod keeper;
 mod command;
 mod heatbudget;
 mod http;
@@ -474,6 +475,8 @@ fn main() {
             // Control termico autonomo: fusiona bateria + zona SoC y limita con
             // un PID con histéresis. Nunca sube rendimiento, solo limita.
             thermal::run(std::time::Duration::from_secs(3));
+            // Keeper de batería: calor/carga directa y pausa con histéresis (5 s).
+            keeper::run_loop();
 
             // Perfil propio por app: si la app en primer plano tiene un perfil
             // elegido, se aplica y se restaura al salir.
@@ -672,8 +675,10 @@ fn route(req: &Request, st: &State) -> Response {
         ("GET", "/api/thermal") => Response::json(&thermal::info_json()),
         ("GET", "/api/heatbudget") => Response::json(&heatbudget::json()),
         ("GET", "/api/charge") => Response::json(&charge::status()),
-        ("GET", "/api/charge-nodes") => Response::json(&charge::nodes_probe()),
         ("POST", "/api/charge") => Response::json(&charge::handle(&req.body)),
+        ("GET", "/api/keeper") => Response::json(&keeper::status_json()),
+        ("POST", "/api/keeper") => Response::json(&keeper::handle(&req.body)),
+        ("GET", "/api/charge-nodes") => Response::json(&charge::nodes_probe()),
         ("GET", "/api/fps") => {
             let pkg = qparam(&req.query, "package");
             Response::json(&fps::json(pkg))

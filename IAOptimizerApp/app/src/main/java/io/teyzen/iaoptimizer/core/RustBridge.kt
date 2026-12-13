@@ -230,6 +230,8 @@ object RustBridge {
     fun bypassThreshold(v: Int): String =
         post("/api/bypass-threshold", JSONObject().put("value", v).toString())
             .ifEmpty { rootCommand("bypass-threshold", v.toString()) }
+    fun keeperStatus(): String = http("/api/keeper")
+    fun keeperSet(body: String): String = post("/api/keeper", body)
     fun historyJson(): String = http("/api/history").ifEmpty { rootCommand("history") }
     fun gamesJson(): String = http("/api/games").ifEmpty { rootCommand("games") }
     fun appIconPath(pkg: String): String =

@@ -58,6 +58,14 @@ struct Cfg {
     target: u32,
     smart: bool,
     node: String,
+    /// Keeper de batería: pausa la carga al llegar al porcentaje o al
+    /// calentarse, y la reanuda al bajar por debajo de los valores de
+    /// reanudación. Sirve aunque el límite simple esté desactivado.
+    pause_enabled: bool,
+    pause_level: u32,
+    pause_temp_c: f32,
+    pause_resume_level: u32,
+    pause_resume_temp_c: f32,
 }
 
 fn cfg() -> Cfg {
@@ -67,13 +75,20 @@ fn cfg() -> Cfg {
         target: state::get_json_num(&s, "target").map(|v| v as u32).unwrap_or(80).clamp(40, 100),
         smart: state::get_json_bool(&s, "smart").unwrap_or(false),
         node: state::get_json_str(&s, "node").unwrap_or_default(),
+        pause_enabled: state::get_json_bool(&s, "pause_enabled").unwrap_or(false),
+        pause_level: state::get_json_num(&s, "pause_level").map(|v| v as u32).unwrap_or(80).clamp(1, 100),
+        pause_temp_c: state::get_json_num(&s, "pause_temp_c").map(|v| v as f32).unwrap_or(42.0).clamp(10.0, 70.0),
+        pause_resume_level: state::get_json_num(&s, "pause_resume_level").map(|v| v as u32).unwrap_or(77).clamp(0, 100),
+        pause_resume_temp_c: state::get_json_num(&s, "pause_resume_temp_c").map(|v| v as f32).unwrap_or(40.0).clamp(5.0, 70.0),
     }
 }
 
 fn save_cfg(c: &Cfg) {
     let body = format!(
-        "{{\"limit_enabled\":{},\"target\":{},\"smart\":{},\"node\":{}}}",
-        c.limit_enabled, c.target, c.smart, jstr(&c.node)
+        "{{\"limit_enabled\":{},\"target\":{},\"smart\":{},\"node\":{},\"pause_enabled\":{},\"pause_level\":{},\"pause_temp_c\":{:.2},\"pause_resume_level\":{},\"pause_resume_temp_c\":{:.2}}}",
+        c.limit_enabled, c.target, c.smart, jstr(&c.node),
+        c.pause_enabled, c.pause_level, c.pause_temp_c,
+        c.pause_resume_level, c.pause_resume_temp_c
     );
     let tmp = format!("{}.tmp", CFG);
     if fs::write(&tmp, body).is_ok() {
@@ -155,7 +170,7 @@ fn write_node(n: &crate::bypass::Node, on: bool) -> bool {
 /// manual no debe pelearse con él.
 pub fn manages_node() -> bool {
     let c = cfg();
-    c.limit_enabled && pick_node(&c).is_some()
+    (c.limit_enabled || c.pause_enabled) && pick_node(&c).is_some()
 }
 
 const SAFETY_TIMER: &str = "/proc/mtk_battery_cmd/en_safety_timer";
@@ -292,8 +307,24 @@ pub fn tick() {
     let c = cfg();
     let Ok(mut st) = slot().lock() else { return };
     let charger = crate::bypass::charger_connected();
-    let pct = crate::telemetry::sample(false).bat_pct.unwrap_or(0) as u32;
+    let tel = crate::telemetry::sample(false);
+    let pct = tel.bat_pct.unwrap_or(0) as u32;
+    let temp = tel.bat_temp_c.unwrap_or(0.0);
     let mut changed = false;
+
+    // Mientras el modo calor mantiene la carga directa, el límite/keeper no
+    // debe escribir otro nodo: el bypass ya está alimentando el móvil.
+    if crate::bypass::keeper_override() {
+        if st.holding {
+            let _ = actuator_release();
+            st.holding = false;
+            st.effect_ok = true;
+            changed = true;
+            crate::journal::append_note("carga", "modo calor: corte de carga liberado (la carga directa está activa)");
+        }
+        if changed { save_state(&st); }
+        return;
+    }
 
     // Transición de cargador: registrar desenchufe real y restaurar siempre.
     if st.last_charger && !charger {
@@ -337,7 +368,8 @@ pub fn tick() {
         st.stuck_notified = false;
     }
 
-    if !c.limit_enabled {
+    let pause_mode = c.pause_enabled;
+    if !c.limit_enabled && !pause_mode {
         if st.holding {
             let _ = actuator_release();
             st.holding = false;
@@ -345,17 +377,33 @@ pub fn tick() {
             changed = true;
             crate::journal::append_note("carga", "límite de carga desactivado: carga restaurada");
         }
+        // Con nada de carga gestionada se devuelve el temporizador del
+        // vendor a su valor protegido: no dejarlo apagado por un límite o
+        // un keeper que ya no están activos.
+        if charger && safety_timer() == Some(false) {
+            if safety_timer_set(true) {
+                changed = true;
+                crate::journal::append_note(
+                    "carga",
+                    "temporizador de seguridad restaurado (sin límite ni keeper de batería)",
+                );
+            }
+        }
         if changed { save_state(&st); }
         return;
     }
 
-    // Con el límite activo y cargador puesto, el temporizador de seguridad
-    // del vendor se desactiva (un corte largo lo agotaría y dejaría el móvil
-    // sin cargar al soltar el límite). Sin cargador, se restaura.
+    // Con el límite o el keeper activo y cargador puesto, el temporizador
+    // de seguridad del vendor se desactiva: un corte largo lo agotaría y
+    // dejaría el móvil sin cargar al soltar el control. Sin cargador, se
+    // restaura.
     if charger {
         if safety_timer() == Some(true) {
             if safety_timer_set(false) {
-                crate::journal::append_note("carga", "temporizador de seguridad desactivado (límite de carga activo)");
+                crate::journal::append_note(
+                    "carga",
+                    "temporizador de seguridad desactivado (límite o keeper de batería activo)",
+                );
             }
         }
     } else if safety_timer() == Some(false) {
@@ -368,8 +416,25 @@ pub fn tick() {
     }
 
     if charger {
-        let target = effective_target(&c, &st);
-        if pct >= target && !st.holding {
+        let target = if pause_mode { c.pause_level } else { effective_target(&c, &st) };
+        let hold = if pause_mode {
+            pct >= c.pause_level || temp >= c.pause_temp_c
+        } else {
+            pct >= target
+        };
+        let release = if pause_mode {
+            pct <= c.pause_resume_level && temp <= c.pause_resume_temp_c
+        } else {
+            pct <= target.saturating_sub(MARGIN)
+        };
+        let reason = if pct >= c.pause_level {
+            "porcentaje"
+        } else if temp >= c.pause_temp_c {
+            "temperatura"
+        } else {
+            "objetivo"
+        };
+        if hold && !st.holding {
             if actuator_hold() {
                 st.holding = true;
                 changed = true;
@@ -379,8 +444,11 @@ pub fn tick() {
                 crate::journal::append_note(
                     "carga",
                     &format!(
-                        "carga detenida al {}% (objetivo {}%, actuador {}, efecto {})",
-                        pct, target, actuator_name(),
+                        "carga detenida al {}% por {} (objetivo {}%, actuador {}, efecto {})",
+                        pct,
+                        reason,
+                        target,
+                        actuator_name(),
                         if st.effect_ok { "verificado" } else { "NO sostenido" }
                     ),
                 );
@@ -401,15 +469,35 @@ pub fn tick() {
         } else if st.holding {
             // Re-verificación continua del efecto mientras se mantiene.
             st.effect_ok = effect_ok();
-            if pct <= target.saturating_sub(MARGIN) {
+            if release {
                 if actuator_release() {
                     st.holding = false;
                     st.effect_ok = true;
                     changed = true;
                     crate::journal::append_note(
                         "carga",
-                        &format!("carga reanudada al {}% (objetivo {}%)", pct, target),
+                        &format!(
+                            "carga reanudada al {}% (keeper: {}% / {:.0} °C)",
+                            pct, c.pause_resume_level, c.pause_resume_temp_c
+                        ),
                     );
+                }
+            } else if !st.effect_ok {
+                // El nodo se cayó: se intenta restablecer una vez por tick.
+                if actuator_hold() {
+                    st.effect_ok = effect_ok();
+                    if st.effect_ok {
+                        crate::journal::append_note(
+                            "carga",
+                            "corte de carga restablecido: la batería volvió a cargar",
+                        );
+                    } else {
+                        crate::warnings::record_all(&[iaopt_core::tuner::Warning {
+                            path: if mtk_cmd() { CURRENT_CMD.to_string() } else { pick_node(&c).map(|n| n.path.to_string()).unwrap_or_default() },
+                            kind: "sin efecto".to_string(),
+                            detail: "el corte no se sostiene y el nodo no respondió al reintento".to_string(),
+                        }]);
+                    }
                 }
             }
         }
@@ -484,6 +572,28 @@ pub fn handle(body: &str) -> String {
     }
     if let Some(v) = state::get_json_bool(body, "smart") {
         c.smart = v;
+    }
+    if let Some(v) = state::get_json_bool(body, "pause_enabled") {
+        c.pause_enabled = v;
+    }
+    if let Some(v) = state::get_json_num(body, "pause_level") {
+        c.pause_level = (v as u32).clamp(1, 100);
+    }
+    if let Some(v) = state::get_json_num(body, "pause_temp_c") {
+        c.pause_temp_c = (v as f32).clamp(10.0, 70.0);
+    }
+    if let Some(v) = state::get_json_num(body, "pause_resume_level") {
+        c.pause_resume_level = (v as u32).clamp(0, 100);
+    }
+    if let Some(v) = state::get_json_num(body, "pause_resume_temp_c") {
+        c.pause_resume_temp_c = (v as f32).clamp(5.0, 70.0);
+    }
+    // Histéresis: nunca se reanuda en el mismo valor donde se pausó.
+    if c.pause_resume_level >= c.pause_level {
+        c.pause_resume_level = c.pause_level.saturating_sub(3);
+    }
+    if c.pause_resume_temp_c >= c.pause_temp_c {
+        c.pause_resume_temp_c = (c.pause_temp_c - 2.0).max(5.0);
     }
     if let Some(v) = state::get_json_str(body, "node") {
         if crate::bypass::NODES.iter().any(|n| n.path == v && !n.risky) {
@@ -628,19 +738,29 @@ pub fn status() -> String {
         stuck_notified: s.stuck_notified,
     }).unwrap_or_default();
     let charger = crate::bypass::charger_connected();
-    let pct = crate::telemetry::sample(false).bat_pct.unwrap_or(0);
+    let tel = crate::telemetry::sample(false);
+    let pct = tel.bat_pct.unwrap_or(0);
+    let temp = tel.bat_temp_c.unwrap_or(0.0);
     let node = pick_node(&c);
     let supported = mtk_cmd() || node.is_some();
-    let target = effective_target(&c, &st);
+    let target = if c.pause_enabled { c.pause_level } else { effective_target(&c, &st) };
+    let pause_active = c.pause_enabled && charger
+        && (pct >= c.pause_level || temp >= c.pause_temp_c);
     let learned = learned_unplug(&st);
     let mut detail = if !supported {
         "Tu hardware no expone un nodo de corte de carga compatible.".to_string()
-    } else if !c.limit_enabled {
-        "Límite de carga desactivado.".to_string()
+    } else if !c.limit_enabled && !c.pause_enabled {
+        "Límite de carga y keeper desactivados.".to_string()
     } else if !charger {
         "Sin cargador: la carga nunca se corta.".to_string()
     } else if st.holding {
-        format!("Manteniendo {}%: la batería no carga, el móvil va al cargador.", target)
+        if c.pause_enabled {
+            format!("Manteniendo la carga detenida por {} (objetivo {}% / {:.0} °C): el móvil va al cargador.", if pct >= c.pause_level { "porcentaje" } else { "temperatura" }, c.pause_level, c.pause_temp_c)
+        } else {
+            format!("Manteniendo {}%: la batería no carga, el móvil va al cargador.", target)
+        }
+    } else if c.pause_enabled && pause_active {
+        format!("Cargando; se detendrá al llegar a {}% o a {:.0} °C (reanuda al {}% / {:.0} °C).", c.pause_level, c.pause_temp_c, c.pause_resume_level, c.pause_resume_temp_c)
     } else if c.smart && learned.is_none() {
         format!("Cargando hacia {}% · aprendiendo tu rutina de desenchufe.", target)
     } else {
@@ -655,7 +775,7 @@ pub fn status() -> String {
         detail.push_str(" ⚠ Cargador conectado sin corriente de entrada: reenchúfalo o prueba otro cable/cargador.");
     }
     format!(
-        "{{\"ok\":true,\"supported\":{},\"node\":{},\"actuator\":{},\"effect_ok\":{},\"charger_stuck\":{},\"limit_enabled\":{},\"target\":{},\"smart\":{},\"holding\":{},\"charger\":{},\"battery_pct\":{},\"effective_target\":{},\"learned_unplug\":{},\"unplugs\":{},\"safety_timer\":{},\"detail\":{}}}",
+        "{{\"ok\":true,\"supported\":{},\"node\":{},\"actuator\":{},\"effect_ok\":{},\"charger_stuck\":{},\"limit_enabled\":{},\"target\":{},\"smart\":{},\"pause_enabled\":{},\"pause_level\":{},\"pause_temp_c\":{:.1},\"pause_resume_level\":{},\"pause_resume_temp_c\":{:.1},\"battery_temp_c\":{:.1},\"keeper_active\":{},\"holding\":{},\"charger\":{},\"battery_pct\":{},\"effective_target\":{},\"learned_unplug\":{},\"unplugs\":{},\"safety_timer\":{},\"detail\":{}}}",
         supported,
         jstr(node.map(|n| n.path).unwrap_or("")),
         jstr(actuator_name()),
@@ -664,6 +784,13 @@ pub fn status() -> String {
         c.limit_enabled,
         c.target,
         c.smart,
+        c.pause_enabled,
+        c.pause_level,
+        c.pause_temp_c,
+        c.pause_resume_level,
+        c.pause_resume_temp_c,
+        temp,
+        pause_active,
         st.holding,
         charger,
         pct,
