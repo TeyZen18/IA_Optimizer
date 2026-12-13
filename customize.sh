@@ -12,6 +12,16 @@ ui_print "  Adaptive optimizer by TeyZen"
 ui_print " "
 
 # Permisos del binario nativo
+APK="$MODDIR/system/app/IAOptimizer/IAOptimizer.apk"
+# Algunos gestores ejecutan este script antes de terminar de extraer; esperar
+# brevemente para no avisar con archivos que todavia no estan copiados.
+i=0
+while [ $i -lt 15 ]; do
+  [ -f "$BIN" ] && [ -f "$APK" ] && break
+  sleep 1
+  i=$((i+1))
+done
+
 if [ -f "$BIN" ]; then
   chmod 0755 "$BIN"
   ui_print "- Binario nativo listo: bin/iaopt"
@@ -30,7 +40,6 @@ ui_print "- APK companion incluida en system/app/IAOptimizer (app de sistema)"
 
 # Intento de instalacion inmediata (el gestor tiene root); si no, se instala al reiniciar.
 # Patron de aZenith: instalacion con tiempo maximo y reintento por `cmd package`.
-APK="$MODDIR/system/app/IAOptimizer/IAOptimizer.apk"
 if [ -f "$APK" ]; then
   TMP_APK=/data/local/tmp/IAOptimizer_install.apk
   cp "$APK" "$TMP_APK" 2>/dev/null
