@@ -5,7 +5,7 @@
 ![Android](https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84?logo=android&logoColor=white)
 ![Root](https://img.shields.io/badge/Root-KernelSU%20%7C%20Magisk%20%7C%20APatch-blue)
 ![Licencia](https://img.shields.io/badge/Licencia-Apache--2.0-blue)
-![Módulo](https://img.shields.io/badge/M%C3%B3dulo-v0.9.8-informational)
+![Módulo](https://img.shields.io/badge/M%C3%B3dulo-v0.9.11-informational)
 
 **Optimizador adaptativo de rendimiento y batería para Android con root.**
 Módulo *systemless* (KernelSU / Magisk / APatch) con un daemon en **Rust** de bajo
