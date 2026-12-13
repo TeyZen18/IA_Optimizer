@@ -70,6 +70,6 @@
             android:layout_marginTop="10dp"
             android:textColor="@color/on_surface_variant"
             android:textSize="11sp"
-            android:text="La APK se guarda en Downloads: ábrela para instalar. El ZIP se flashea desde Magisk/KernelSU (Modules > Install from storage). Al actualizar el módulo, reinicia el teléfono." />
+            android:text="El ZIP se guarda en Downloads: ábrelo desde Magisk/KernelSU (Modules > Install from storage). El módulo incluye la app companion dentro. Al actualizar el módulo, reinicia el teléfono." />
     </LinearLayout>
 </ScrollView>
