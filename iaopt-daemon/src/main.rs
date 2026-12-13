@@ -501,9 +501,13 @@ fn main() {
                 std::thread::spawn(move || loop {
                     std::thread::sleep(std::time::Duration::from_secs(5));
                     watch::audit_once(&audit_st);
-                    // Gestión autónoma de la carga directa (solo la preferencia
-                    // que el usuario dejó activada; nunca por iniciativa propia).
-                    if audit_st.ai_enabled.load(Ordering::Relaxed) {
+                    // Gestión autónoma de la carga directa: mientras la IA Motors
+                    // está activa el usuario la gestiona él (puede activar el
+                    // bypass en cualquier momento; el daemon no lo activa ni lo
+                    // desactiva por iniciativa propia). Con IA Motors inactiva
+                    // respeta la preferencia del usuario (activación con cargador
+                    // y batería sobre el umbral; liberación si no hay cargador).
+                    if !audit_st.ai_enabled.load(Ordering::Relaxed) {
                         bypass::autotick();
                     }
                     // Modo automatico: aplica la decision del motor aunque la
@@ -873,7 +877,6 @@ fn route(req: &Request, st: &State) -> Response {
             Response::json(&format!("{{\"ok\":{},\"detail\":{}}}", ok, jstr(&if ok { "reintento habilitado" } else { "sin entrada" })))
         }
         ("POST", "/api/bypass") => {
-            if ai_active(st) { return Response::json(MANUAL_BLOCKED); }
             let action = state::get_json_str(&req.body, "action").unwrap_or_default();
             let path = state::get_json_str(&req.body, "path");
             let (ok, detail) = match action.as_str() {
@@ -889,20 +892,17 @@ fn route(req: &Request, st: &State) -> Response {
             Response::json(&format!("{{\"ok\":{},\"detail\":{}}}", ok, jstr(&detail)))
         }
         ("POST", "/api/bypass-set") => {
-            if ai_active(st) { return Response::json(MANUAL_BLOCKED); }
             let enable = state::get_json_bool(&req.body, "enable").unwrap_or(false);
             let path = state::get_json_str(&req.body, "path");
             let (ok, detail) = bypass::set(enable, path.as_deref());
             Response::json(&format!("{{\"ok\":{},\"detail\":{}}}", ok, jstr(&detail)))
         }
         ("POST", "/api/bypass-test") => {
-            if ai_active(st) { return Response::json(MANUAL_BLOCKED); }
             let path = state::get_json_str(&req.body, "path").unwrap_or_default();
             let (ok, detail) = bypass::test(&path);
             Response::json(&format!("{{\"ok\":{},\"detail\":{}}}", ok, jstr(&detail)))
         }
         ("POST", "/api/bypass-threshold") => {
-            if ai_active(st) { return Response::json(MANUAL_BLOCKED); }
             let v = state::get_json_num(&req.body, "value").unwrap_or(0.0) as u32;
             let (ok, detail) = bypass::set_threshold(v);
             Response::json(&format!("{{\"ok\":{},\"detail\":{}}}", ok, jstr(&detail)))

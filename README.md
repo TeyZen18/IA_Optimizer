@@ -182,6 +182,10 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 # -> build/IA_Optimizer-vX.Y.Z.zip
 ```
 
+Además genera `build/module.prop.new`: para despliegues de binarios sobre un
+módulo ya instalado, copiarlo a `/data/local/tmp/module.prop.new` antes de
+ejecutar `tools/deploy.sh`.
+
 `build.ps1` usa `tar.exe` (bsdtar) para que las entradas del zip usen separador `/`,
 como espera Magisk/KernelSU. Requiere el NDK y la APK ya compilada.
 

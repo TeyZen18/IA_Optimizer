@@ -342,7 +342,7 @@ class ControlPanel(private val f: MotorsFragment) {
 
         // Carga directa (bypass).
         box.addView(header("Carga directa (bypass térmico)"))
-        box.addView(hint("Alimenta el móvil directamente del cargador sin pasar por la batería: menos calor al cargar o jugar. Con IA Motors activa, ella la gestiona por ti si la dejaste activada."))
+        box.addView(hint("Alimenta el móvil directamente del cargador sin pasar por la batería: menos calor al cargar o jugar. Con IA Motors activa, puedes activarla en cualquier momento: el modo no la quita automáticamente."))
         fuerzaViews["byp_compat"] = row(box, "Compatibilidad", "—").second
         val bypSwitch = MaterialSwitch(ctx).apply {
             text = "Carga directa"
@@ -639,7 +639,7 @@ class ControlPanel(private val f: MotorsFragment) {
             ui { speed.second.text = txt }
         }
         box.addView(header("Conectividad"))
-        if (f.aiActive) box.addView(hint("IA Motors activa: los interruptores de conectividad están bloqueados por el daemon."))
+
         var syncingQuick = false
         val wifi = switchRow("Wi-Fi", false) { on -> if (!syncingQuick) quick("wifi", on) }
         val data = switchRow("Datos móviles", false) { on -> if (!syncingQuick) quick("data", on) }

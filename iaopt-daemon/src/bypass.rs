@@ -67,7 +67,13 @@ pub struct NodeInfo {
 
 pub fn cfg_get(key: &str) -> Option<String> {
     let s = fs::read_to_string(CFG).ok()?;
-    crate::state::get_json_str(&s, key)
+    if let Some(v) = crate::state::get_json_str(&s, key) {
+        return Some(v);
+    }
+    // Compatibilidad: cfg_set escribe booleans (true/false) sin comillas;
+    // los lectores comparan con "true"/"false" (get_json_str devuelve None
+    // para valores sin comillas), así que normalizamos aquí.
+    crate::state::get_json_bool(&s, key).map(|b| if b { "true".into() } else { "false".into() })
 }
 
 fn cfg_num(key: &str, default: u32) -> u32 {
@@ -93,7 +99,7 @@ fn json_str(s: &str) -> String {
     format!("\"{}\"", s.replace('\\', "\\\\").replace('"', "\\\""))
 }
 
-/// ¿Hay cargador conectado? (usb/ac online o bateria cargando/full)
+/// ¿Hay cargador conectado? (online del psy, o estado de batería 'Charging'/'Full')
 pub fn charger_connected() -> bool {
     for p in [
         "/sys/class/power_supply/usb/online",
@@ -107,8 +113,11 @@ pub fn charger_connected() -> bool {
         }
     }
     if let Some(s) = read_trim(std::path::Path::new("/sys/class/power_supply/battery/status")) {
-        let s = s.to_ascii_lowercase();
-        if s.contains("charging") || s.contains("full") {
+        let s = s.trim().to_ascii_lowercase();
+        // Filtro exacto: con .contains() el móvil descargando se confundía con
+        // cargador conectado ("Discharging" contiene "charging"), y el stuck-
+        // detector avisaba sin razón.
+        if s == "charging" || s == "full" {
             return true;
         }
     }
@@ -277,12 +286,13 @@ pub fn set(enabled: bool, path: Option<&str>) -> (bool, String) {
     )
 }
 
-/// Gestión autónoma de la carga directa (bypass). Solo respeta la preferencia
-/// que el usuario dejó activada en modo manual (opt-in): con IA Motors activa
-/// el daemon la aplica solo — cargador conectado y batería sobre el umbral →
+/// Gestión autónoma de la carga directa (bypass): solo se ejecuta cuando la IA
+/// Motors está INactiva. Mientras la IA está activa el usuario la gestiona él:
+/// puede activar el bypass en cualquier momento y el daemon no lo activa ni lo
+/// desactiva por iniciativa propia. Con IA inactiva respeta la preferencia que
+/// el usuario dejó (opt-in): cargador conectado y batería sobre el umbral →
 /// activa; sin cargador o batería baja → desactiva, conservando la preferencia
-/// para volver a activarla cuando se cumplan las condiciones. Nunca la activa
-/// por iniciativa propia si el usuario no la habilitó.
+/// para volver a activarla cuando se cumplan las condiciones.
 pub fn autotick() {
     // Si el límite de carga gestiona el nodo, él manda: no pelearse.
     if crate::charge::manages_node() {

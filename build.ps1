@@ -25,6 +25,12 @@ foreach ($f in @("module.prop","action.sh","customize.sh","post-fs-data.sh","ser
     Copy-Item "$root\$f" "$stage\$f" -Force
 }
 
+# module.prop.new: module.prop listo para despliegue de binario sobre un
+# módulo ya instalado. deploy.sh lo copia a $MOD/module.prop; sin esto el
+# dispositivo queda con la versión del zip flashado, no la del binario
+# desplegado (quedó v0.9.3 vs v0.9.7 en nuestro caso).
+Copy-Item "$root\module.prop" "$root\build\module.prop.new" -Force
+
 $bin = "$root\target\aarch64-linux-android\release\iaopt"
 Copy-Item $bin "$stage\bin\iaopt" -Force
 

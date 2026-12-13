@@ -598,7 +598,9 @@ pub fn probe_write_pair(path: &str, value: &str, path2: Option<&str>, value2: Op
     let readback = fs::read_to_string(p).unwrap_or_default().trim().to_string();
     let during = charging_ma();
     // Restaurar los valores originales (dejar el sistema como estaba).
-    let mut restored = !original.is_empty() && fs::write(p, format!("{}\n", original)).is_ok();
+    let mut restored = !original.is_empty()
+        && fs::write(p, format!("{}\n", original)).is_ok()
+        && fs::read_to_string(p).unwrap_or_default().trim() == original;
     if let (Some(p2), Some(o2)) = (path2, original2) {
         if !o2.is_empty() {
             let _ = fs::write(p2, format!("{}\n", o2));
