@@ -41,6 +41,11 @@ New-Item -ItemType Directory -Force -Path "$stage\system\app\IAOptimizer" | Out-
 Copy-Item $apk "$stage\system\app\IAOptimizer\IAOptimizer.apk" -Force
 Write-Host "apk: $apk ($((Get-Item $apk).Length) bytes)"
 
+# APK standalone para la release (actualización desde la app).
+$appVer = (Select-String -Path "$root\IAOptimizerApp\app\build.gradle.kts" -Pattern 'versionName\s*=\s*"([^"]+)"').Matches.Groups[1].Value
+$apkOut = "$root\build\IAOptimizer-v$appVer.apk"
+Copy-Item $apk $apkOut -Force
+
 # LF para los scripts (Magisk los ejecuta con sh)
 foreach ($f in @("action.sh","customize.sh","post-fs-data.sh","service.sh","uninstall.sh")) {
     $p = "$stage\$f"
@@ -60,6 +65,12 @@ if (Test-Path "$env:SystemRoot\System32\tar.exe") {
 }
 
 Write-Host ""
-Write-Host "== OK ==" -ForegroundColor Green
+Write-Host "== OK == " -ForegroundColor Green
 Write-Host "zip: $zip"
 Write-Host "bin: $bin ($((Get-Item $bin).Length) bytes)"
+$zipHash = (Get-FileHash $zip -Algorithm SHA256).Hash
+$apkHash = (Get-FileHash $apkOut -Algorithm SHA256).Hash
+Set-Content -Path "$zip.sha256" -Value "$zipHash  $(Split-Path $zip -Leaf)"
+Set-Content -Path "$apkOut.sha256" -Value "$apkHash  $(Split-Path $apkOut -Leaf)"
+Write-Host "sha256 zip: $zipHash"
+Write-Host "sha256 apk: $apkHash"

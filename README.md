@@ -5,7 +5,7 @@
 ![Android](https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84?logo=android&logoColor=white)
 ![Root](https://img.shields.io/badge/Root-KernelSU%20%7C%20Magisk%20%7C%20APatch-blue)
 ![Licencia](https://img.shields.io/badge/Licencia-Apache--2.0-blue)
-![Módulo](https://img.shields.io/badge/M%C3%B3dulo-v0.9.7-informational)
+![Módulo](https://img.shields.io/badge/M%C3%B3dulo-v0.9.8-informational)
 
 **Optimizador adaptativo de rendimiento y batería para Android con root.**
 Módulo *systemless* (KernelSU / Magisk / APatch) con un daemon en **Rust** de bajo
@@ -22,6 +22,7 @@ dispositivo y solo se expone por *loopback*.
 
 - [Arquitectura](#arquitectura)
 - [Características principales](#características-principales)
+- [Actualización desde la app](#actualización-desde-la-app)
 - [Requisitos](#requisitos)
 - [Compilación desde el código fuente](#compilación-desde-el-código-fuente)
 - [Instalación](#instalación)
@@ -128,6 +129,23 @@ app de sistema; también puede compilarse e instalarse por separado.
 Más vistas: [Controles por tarjetas](docs/screenshots/03-controles.png) · [Energía / Fuerza](docs/screenshots/05-fuerza-energia.png) · [Batería en vivo](docs/screenshots/04-fuerza-bateria.png) · [Aplicaciones](docs/screenshots/08-aplicaciones.png) · [Conocimiento por clúster](docs/screenshots/07-comandos-conocimiento.png).
 
 ---
+
+## Actualización desde la app
+
+La companion **0.9.11** incluye una pestaña **Ajustes > Actualizar** y un chequeo
+silencioso al abrir la app (máximo una vez cada 6 h). Consulta la última release
+de GitHub (`releases/latest`), muestra la versión de app y de módulo disponible,
+los cambios y dos acciones:
+
+- **Descargar APK**: baja el APK a Descargas para instalarlo (sobrescribe la app
+  con la misma firma).
+- **Descargar ZIP**: baja el módulo para flashearlo en Magisk/KernelSU
+  (Modules > Install from storage) y reiniciar.
+
+La comparación usa versiones semánticas (0.9.11 vs 0.9.10, etc.). Requiere
+internet; si no hay conexión, la app indica que no pudo comprobar. Los archivos
+se guardan en `Download/` con el nombre del activo (`IAOptimizer-v0.9.11.apk`,
+`IA_Optimizer-v0.9.8.zip`).
 
 ## Requisitos
 

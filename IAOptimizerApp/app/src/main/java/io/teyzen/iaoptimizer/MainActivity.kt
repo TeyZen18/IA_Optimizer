@@ -87,6 +87,8 @@ class MainActivity : AppCompatActivity() {
         if (GameStore.panelEnabled(this) && android.provider.Settings.canDrawOverlays(this)) {
             io.teyzen.iaoptimizer.game.GamePanelController.start(this)
         }
+        // Chequeo silencioso de actualizaciones (máximo una vez cada 6 h).
+        io.teyzen.iaoptimizer.core.UpdateFlow.maybeShow(this)
     }
 
     private fun tabIds() = listOf(

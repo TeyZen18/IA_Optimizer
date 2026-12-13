@@ -29,6 +29,7 @@
 
             <include layout="@layout/pane_registro" />
             <include layout="@layout/pane_acerca" />
+            <include layout="@layout/pane_actualizar" />
         </ViewFlipper>
     </LinearLayout>
 </ScrollView>
