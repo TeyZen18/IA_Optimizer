@@ -5,7 +5,7 @@
 ![Android](https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84?logo=android&logoColor=white)
 ![Root](https://img.shields.io/badge/Root-KernelSU%20%7C%20Magisk%20%7C%20APatch-blue)
 ![Licencia](https://img.shields.io/badge/Licencia-Apache--2.0-blue)
-![Módulo](https://img.shields.io/badge/M%C3%B3dulo-v1.1.0-informational)
+![Módulo](https://img.shields.io/badge/M%C3%B3dulo-v1.1.1-informational)
 
 **Optimizador adaptativo de rendimiento y batería para Android con root.**
 Módulo *systemless* (KernelSU / Magisk / APatch) con un daemon en **Rust** de bajo
@@ -159,7 +159,7 @@ Más vistas: [Controles por tarjetas](docs/screenshots/03-controles.png) · [Ene
 
 ## Actualización desde la app
 
-La companion **1.1.0** incluye una pestaña **Ajustes > Actualizar** y un chequeo
+La companion **1.1.1** incluye una pestaña **Ajustes > Actualizar** y un chequeo
 silencioso al abrir la app (máximo una vez cada 6 h). Consulta la última release
 de GitHub (`releases/latest`), muestra la versión de app y de módulo disponible,
 los cambios y dos acciones:
@@ -169,10 +169,10 @@ los cambios y dos acciones:
 - **Descargar ZIP**: baja el módulo para flashearlo en Magisk/KernelSU
   (Modules > Install from storage) y reiniciar.
 
-La comparación usa versiones semánticas (1.1.0 vs 0.9.12, etc.). Requiere
+La comparación usa versiones semánticas (1.1.1 vs 0.9.12, etc.). Requiere
 internet; si no hay conexión, la app indica que no pudo comprobar. Los archivos
-se guardan en `Download/` con el nombre del activo (`IAOptimizer-v1.1.0.apk`,
-`IA_Optimizer-v1.1.0.zip`).
+se guardan en `Download/` con el nombre del activo (`IAOptimizer-v1.1.1.apk`,
+`IA_Optimizer-v1.1.1.zip`).
 
 ## Requisitos
 

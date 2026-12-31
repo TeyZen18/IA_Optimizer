@@ -30,6 +30,8 @@ foreach ($f in @("module.prop","action.sh","customize.sh","post-fs-data.sh","ser
 # dispositivo queda con la versión del zip flashado, no la del binario
 # desplegado (quedó v0.9.3 vs v0.9.7 en nuestro caso).
 Copy-Item "$root\module.prop" "$root\build\module.prop.new" -Force
+(Get-Content "$root\build\module.prop.new" -Raw) -replace "`r`n", "`n" |
+    Set-Content "$root\build\module.prop.new" -NoNewline
 
 $bin = "$root\target\aarch64-linux-android\release\iaopt"
 Copy-Item $bin "$stage\bin\iaopt" -Force
@@ -55,14 +57,13 @@ foreach ($f in @("action.sh","customize.sh","post-fs-data.sh","service.sh","unin
 $ver   = (Select-String -Path "$root\module.prop" -Pattern '^version=(.+)$').Matches.Groups[1].Value
 $zip   = "$root\build\IA_Optimizer-$ver.zip"
 
-# tar.exe (bsdtar) escribe entradas con separador '/' como espera Magisk;
-# Compress-Archive de .NET usa '\' y romperia el flasheo.
-if (Test-Path "$env:SystemRoot\System32\tar.exe") {
-    & "$env:SystemRoot\System32\tar.exe" -a -c -f $zip -C $stage module.prop action.sh customize.sh post-fs-data.sh service.sh uninstall.sh NOTICE.md bin system
-} else {
-    Write-Error "tar.exe no encontrado; no se puede empaquetar con rutas correctas"
-    exit 1
-}
+# Empaquetado con permisos Unix correctos: Magisk/APatch ejecutan
+# customize.sh y bin/iaopt directamente; con modos 0666 falla el flasheo.
+# package_module.py escribe entradas con '/' y bits 0755 para scripts/bin.
+$packer = "$root\tools\package_module.py"
+if (-not (Test-Path $packer)) { Write-Error "No se encontro $packer"; exit 1 }
+& python $packer $stage $zip
+if ($LASTEXITCODE -ne 0) { Pop-Location; Write-Error "fallo al empaquetar el modulo (exit $LASTEXITCODE)"; exit 1 }
 
 Write-Host ""
 Write-Host "== OK == " -ForegroundColor Green

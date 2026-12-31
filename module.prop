@@ -1,6 +1,6 @@
 id=ia_optimizer
 name=IA Optimizer
-version=v1.1.0
-versionCode=10010
+version=v1.1.1
+versionCode=10011
 author=TeyZen
 description=Adaptive performance & battery optimizer for rooted Android. Incluye la APK companion IA Optimizer (system/app). By TeyZen.
