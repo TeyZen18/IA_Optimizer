@@ -202,6 +202,16 @@ impl State {
             .filter(|a| profiles::action_enabled(*self.features.lock().unwrap(), a))
             .collect();
         let root = self.sys_root.clone();
+        // Respaldo antes de tocar el kernel: si el proceso muere a mitad de la
+        // escritura, el próximo arranque restaura este snapshot y entra en
+        // modo seguro. Si el respaldo no se puede escribir, no se aplica nada.
+        if let Err(e) = crate::safety::prepare(self, &format!("perfil {}", p.as_str()), &actions) {
+            crate::journal::append_note(
+                "safety",
+                &format!("no se aplicó el perfil {}: {}", p.as_str(), e),
+            );
+            return Vec::new();
+        }
         let reps: Vec<_> = actions.iter().map(|a| tuner::apply(a, &root)).collect();
         // Ajustes de sistema segun el perfil (ahorro real de bateria).
         let extra = match p {
@@ -211,6 +221,7 @@ impl State {
         let _ = std::process::Command::new("sh").arg("-c").arg(extra).output();
         *self.profile.lock().unwrap() = p;
         self.save();
+        let _ = crate::safety::commit(self, &reps);
         reps
     }
 

@@ -1,4 +1,5 @@
 package io.teyzen.iaoptimizer.core
+import io.teyzen.iaoptimizer.core.Str
 
 import android.app.Activity
 import android.content.Context
@@ -73,7 +74,7 @@ object UpdateFlow {
             try {
                 activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(update.pageUrl)))
             } catch (e: Exception) {
-                Toast.makeText(activity, "No se pudo abrir el navegador", Toast.LENGTH_SHORT).show()
+                Toast.makeText(activity, Str.get(R.string.ui024), Toast.LENGTH_SHORT).show()
             }
         }
 

@@ -4,11 +4,11 @@ version = 4
 
 [[package]]
 name = "iaopt-core"
-version = "0.9.11"
+version = "1.1.0"
 
 [[package]]
 name = "iaopt-daemon"
-version = "0.9.11"
+version = "1.1.0"
 dependencies = [
  "iaopt-core",
 ]

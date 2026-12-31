@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  host-tests:
+    name: Tests en Linux
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Tests de la librería y el daemon
+        run: cargo test --workspace --no-fail-fast
+
+      - name: Sintaxis de scripts del modulo
+        run: |
+          set -e
+          for f in action.sh customize.sh post-fs-data.sh service.sh uninstall.sh; do
+            bash -n "$f"
+          done
+
+  android-tests:
+    name: Compilar tests para Android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Target aarch64-linux-android
+        run: rustup target add aarch64-linux-android
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Compilar los tests sin ejecutarlos
+        run: cargo check --workspace --tests --target aarch64-linux-android

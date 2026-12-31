@@ -28,7 +28,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginStart="@dimen/space_xs"
-            android:text="IA Motors"
+            android:text="@string/ui002"
             android:textColor="@color/primary"
             android:textSize="@dimen/text_title"
             android:textStyle="bold" />
@@ -64,7 +64,7 @@
         <com.google.android.material.tabs.TabItem
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Descripción" />
+            android:text="@string/ui078" />
 
         <com.google.android.material.tabs.TabItem
             android:layout_width="wrap_content"

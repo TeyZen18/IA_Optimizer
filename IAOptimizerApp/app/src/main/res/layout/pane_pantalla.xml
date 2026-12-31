@@ -19,13 +19,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_md"
-        android:text="Tasa de refresco" />
+        android:text="@string/ui204" />
 
     <TextView
         style="@style/CardHint"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Veces por segundo que se redibuja la imagen." />
+        android:text="@string/ui031" />
 
     <TextView
         android:id="@+id/displayRefresh"
@@ -41,12 +41,12 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_lg"
-        android:text="Frecuencia de actualización" />
+        android:text="@string/ui103" />
     <TextView
         style="@style/CardHint"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Fluidez de la pantalla. Más Hz, más consumo." />
+        android:text="@string/ui099" />
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/refreshLayout"
         style="@style/Widget.IAOptimizer.Spinner"
@@ -66,13 +66,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_lg"
-        android:text="Motor de renderizado" />
+        android:text="@string/ui152" />
 
     <TextView
         style="@style/CardHint"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Cómo se dibuja la interfaz. Elige una opción." />
+        android:text="@string/ui070" />
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/rendererLayout"
@@ -95,13 +95,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_lg"
-        android:text="Resolución" />
+        android:text="@string/ui027" />
 
     <TextView
         style="@style/CardHint"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Cantidad de píxeles del panel." />
+        android:text="@string/ui011" />
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/resolutionLayout"
@@ -109,7 +109,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_sm"
-        android:hint="Resolución">
+        android:hint="@string/ui027">
 
         <com.google.android.material.textfield.MaterialAutoCompleteTextView
             android:id="@+id/resolutionValue"
@@ -124,5 +124,5 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_lg"
-        android:text="Aplicar ajustes de pantalla" />
+        android:text="@string/ui043" />
 </LinearLayout>

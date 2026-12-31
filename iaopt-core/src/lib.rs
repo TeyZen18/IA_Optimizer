@@ -65,7 +65,7 @@ impl Default for Features {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::engine::{decide, suggest, Metrics};
+    use crate::engine::{decide, suggest, Foreground, Metrics};
     use crate::profiles::plan;
     use crate::sysfs::{Domain, Knob};
 
@@ -121,6 +121,42 @@ mod tests {
     }
 
     #[test]
+    fn no_eleva_el_tope_actual_del_vendor() {
+        let knobs = vec![
+            knob(
+                "/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor",
+                Domain::CpuGovernor,
+                true,
+                "schedutil",
+                &["schedutil", "performance", "powersave"],
+            ),
+            knob(
+                "/sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq",
+                Domain::CpuFreq,
+                true,
+                "1000000",
+                &[],
+            ),
+            knob(
+                "/sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_max_freq",
+                Domain::CpuFreq,
+                false,
+                "2800000",
+                &[],
+            ),
+        ];
+        let eco = plan(Profile::Eco, &knobs);
+        assert!(
+            eco.iter().all(|a| {
+                !a.path.ends_with("scaling_max_freq")
+                    || a.value.parse::<u64>().unwrap() <= 1_000_000
+            }),
+            "el perfil eco no debe levantar el tope actual del vendor: {:?}",
+            eco
+        );
+    }
+
+    #[test]
     fn el_plan_solo_toca_lo_que_existe() {
         let knobs = vec![
             knob(
@@ -156,6 +192,11 @@ mod tests {
 
         let perf = plan(Profile::Performance, &knobs);
         assert!(perf.iter().any(|a| a.value == "performance"));
-        assert!(!perf.iter().any(|a| a.path.ends_with("scaling_max_freq")));
+        let unlock = perf
+            .iter()
+            .find(|a| a.path.ends_with("scaling_max_freq"))
+            .expect("performance debe desbloquear el techo de frecuencia");
+        assert_eq!(unlock.value, "2800000");
+        assert!(unlock.pin, "el desbloqueo debe quedar fijo ante el daemon del vendor");
     }
 }

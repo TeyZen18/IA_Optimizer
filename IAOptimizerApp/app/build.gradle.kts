@@ -11,8 +11,8 @@ android {
         applicationId = "io.teyzen.iaoptimizer"
         minSdk = 26
         targetSdk = 35
-        versionCode = 103
-        versionName = "0.9.13"
+        versionCode = 10010
+        versionName = "1.1.0"
         vectorDrawables { useSupportLibrary = true }
     }
 

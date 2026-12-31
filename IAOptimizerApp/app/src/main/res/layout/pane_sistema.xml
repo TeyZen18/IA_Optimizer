@@ -26,13 +26,13 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_sm"
-                    android:text="Panel de juego in-game"
+                    android:text="@string/ui163"
                     android:textColor="@color/on_surface" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Game Space avanzado: un asa en el borde de la pantalla dentro de tus juegos. Deslízala hacia dentro para abrir telemetría en vivo y controles en caliente (perfil, no molestar, brillo, HUD, refresco)."
+                    android:text="@string/ui109"
                     android:textColor="@color/on_surface_variant"
                     android:textSize="@dimen/text_caption" />
 

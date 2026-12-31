@@ -1,4 +1,5 @@
 package io.teyzen.iaoptimizer.ui
+import io.teyzen.iaoptimizer.core.Str
 
 import android.os.Bundle
 import android.os.Handler
@@ -292,7 +293,7 @@ class HomeFragment : Fragment(), VisibleTab {
     }
 
     private fun freqCapText(pct: Float): String = when {
-        pct >= 100f -> "Sin límite: la CPU sube hasta donde pueda."
+        pct >= 100f -> Str.get(R.string.ui197)
         else -> String.format("Techo de frecuencia: %d %% de la máxima del chip", pct.toInt())
     }
 
@@ -329,7 +330,7 @@ class HomeFragment : Fragment(), VisibleTab {
             tiles.add("Voltaje" to if (t.voltageV > 0f) String.format("%.2f V", t.voltageV) else "—")
             tiles.add("Núcleos en línea" to t.coresOnline)
             tiles.add(
-                "RAM en uso" to if (t.memTotalMb > 0) {
+                Str.get(R.string.ui183) to if (t.memTotalMb > 0) {
                     String.format("%.1f GB", (t.memTotalMb - t.memAvailMb) / 1024f)
                 } else "—"
             )
@@ -421,7 +422,7 @@ class HomeFragment : Fragment(), VisibleTab {
             val o = org.json.JSONObject(json)
             row(box, "Modelo", o.optString("device", "-"))
             row(box, "Chipset", o.optString("soc", "-"))
-            row(box, "Gráficos", o.optString("gpu", "-"))
+            row(box, Str.get(R.string.ui117), o.optString("gpu", "-"))
             row(box, "Sistema", if (!o.isNull("android")) o.optString("android") else "Android")
         } catch (e: Exception) {
             row(box, "Modelo", json.ifEmpty { "sin datos" })
@@ -450,7 +451,7 @@ class HomeFragment : Fragment(), VisibleTab {
             if (zram != null) {
                 row(
                     box,
-                    "Memoria comprimida (ZRAM)",
+                    Str.get(R.string.ui007),
                     "${zram.optLong("used_mb", 0)} de ${zram.optLong("total_mb", 0)} MB"
                 )
             }

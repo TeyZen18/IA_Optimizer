@@ -1,4 +1,5 @@
 package io.teyzen.iaoptimizer.ui
+import io.teyzen.iaoptimizer.core.Str
 
 import android.os.Bundle
 import android.os.Handler
@@ -83,7 +84,7 @@ class CommandCenterActivity : AppCompatActivity() {
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 
     private fun buildVitals() {
-        listOf("cpu" to "CPU", "ram" to "RAM", "battery" to "Batería", "temp" to "Temperatura").forEach { (key, label) ->
+        listOf("cpu" to "CPU", "ram" to "RAM", "battery" to Str.get(R.string.ui010), "temp" to "Temperatura").forEach { (key, label) ->
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setBackgroundResource(R.drawable.bg_card)
@@ -158,7 +159,7 @@ class CommandCenterActivity : AppCompatActivity() {
 
     private fun paint(ccJson: String, agentJson: String) {
         val o = try { JSONObject(ccJson) } catch (e: Exception) {
-            b.ccFooter.text = "Sin conexión con el daemon (¿módulo activo?)"
+            b.ccFooter.text = Str.get(R.string.ui193)
             return
         }
         val agent = try { JSONObject(agentJson) } catch (e: Exception) { JSONObject() }

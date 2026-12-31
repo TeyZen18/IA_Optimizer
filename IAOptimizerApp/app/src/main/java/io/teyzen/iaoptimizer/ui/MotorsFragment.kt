@@ -1,4 +1,5 @@
 package io.teyzen.iaoptimizer.ui
+import io.teyzen.iaoptimizer.core.Str
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -77,7 +78,7 @@ class MotorsFragment : Fragment(), io.teyzen.iaoptimizer.VisibleTab {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         setupTabs(
             listOf(
-                "Descripción", "Diario", "Aprendizaje", "Controles", "Sistema"
+                Str.get(R.string.ui078), "Diario", "Aprendizaje", "Controles", "Sistema"
             )
         )
         control.attach()
@@ -131,7 +132,7 @@ class MotorsFragment : Fragment(), io.teyzen.iaoptimizer.VisibleTab {
                 val r = bridge.applyProfile(currentProfile)
                 activity?.runOnUiThread {
                     if (_binding == null) return@runOnUiThread
-                    Toast.makeText(requireContext(), r.ifEmpty { "sin conexión" }, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), r.ifEmpty { Str.get(R.string.ui004) }, Toast.LENGTH_SHORT).show()
                     refresh()
                 }
             }
@@ -168,7 +169,7 @@ class MotorsFragment : Fragment(), io.teyzen.iaoptimizer.VisibleTab {
                         aiActive = on
                         Toast.makeText(
                             requireContext(),
-                            if (on) "IA Motors activada: modo autónomo" else "IA Motors apagada: control manual",
+                            if (on) Str.get(R.string.ui122) else "IA Motors apagada: control manual",
                             Toast.LENGTH_SHORT
                         ).show()
                         refresh()
@@ -364,7 +365,7 @@ class MotorsFragment : Fragment(), io.teyzen.iaoptimizer.VisibleTab {
         val box = binding.root.findViewById<LinearLayout>(R.id.resumenBox) ?: return
         box.removeAllViews()
         if (a == null) {
-            row(box, "IA Motors", "Sin datos (¿daemon activo?)")
+            row(box, Str.get(R.string.ui002), "Sin datos (¿daemon activo?)")
             return
         }
         // Avisos del kernel y errores sin resolver: el resto de lecturas vive
@@ -398,9 +399,9 @@ class MotorsFragment : Fragment(), io.teyzen.iaoptimizer.VisibleTab {
         val value = root.findViewById<TextView>(R.id.sat_value) ?: return
         if (a == null) {
             value.text = "—"
-            root.findViewById<TextView>(R.id.sat_badge)?.text = "Sin datos"
-            root.findViewById<TextView>(R.id.sat_target)?.text = "Objetivo — · planificador —"
-            root.findViewById<TextView>(R.id.sat_updated)?.text = "Sin lecturas todavía"
+            root.findViewById<TextView>(R.id.sat_badge)?.text = Str.get(R.string.ui196)
+            root.findViewById<TextView>(R.id.sat_target)?.text = Str.get(R.string.ui025)
+            root.findViewById<TextView>(R.id.sat_updated)?.text = Str.get(R.string.ui001)
             return
         }
         value.text = String.format(Locale.US, "%.3f", a.satisfaction)
@@ -428,7 +429,7 @@ class MotorsFragment : Fragment(), io.teyzen.iaoptimizer.VisibleTab {
         liveRow(box, R.drawable.ic_cpu, "CPU cargar", String.format(Locale.US, "%.0f %%", a.actuacion), null)
         liveRow(box, R.drawable.ic_thermo, "Temperatura", String.format(Locale.US, "%.1f °C", tempMax),
             "chip ${String.format(Locale.US, "%.1f", a.socMax)} °C · batería ${String.format(Locale.US, "%.1f", a.batteryC)} °C")
-        liveRow(box, R.drawable.ic_battery, "Batería", "${a.batteryPct} %", if (a.charging) "Cargando" else "En uso")
+        liveRow(box, R.drawable.ic_battery, Str.get(R.string.ui010), "${a.batteryPct} %", if (a.charging) "Cargando" else "En uso")
         liveRow(box, R.drawable.ic_ram, "Memoria en uso", String.format(Locale.US, "%.1f %%", a.ramPct), null)
         val ctx = if (a.app == "-" || a.app.isEmpty()) "Ninguna app en primer plano" else a.app
         liveRow(box, R.drawable.ic_phone, "Contexto", ctx,
@@ -488,7 +489,7 @@ class MotorsFragment : Fragment(), io.teyzen.iaoptimizer.VisibleTab {
     /** [7] Presupuesto de calor: solo lo medido de verdad en este móvil. */
     private fun paintHeat(a: AgentData?) {
         val hint = binding.root.findViewById<TextView>(R.id.heat_hint) ?: return
-        binding.root.findViewById<TextView>(R.id.heat_title)?.text = "Medido en este dispositivo"
+        binding.root.findViewById<TextView>(R.id.heat_title)?.text = Str.get(R.string.ui023)
         hint.text = when {
             a == null -> "Sin datos del motor."
             a.heatMeasured -> "Última sesión intensa: ${fmtDur(a.heatLastS)} hasta la primera caída de seguridad · mejor ${fmtDur(a.heatBestS)} · mediana ${fmtDur(a.heatMedianS)} · ${a.heatSessions} sesiones observadas"
@@ -528,8 +529,8 @@ class MotorsFragment : Fragment(), io.teyzen.iaoptimizer.VisibleTab {
     }
 
     private fun goalLabel(g: String): String = when (g) {
-        "actuacion" -> "Actuación"
-        "bateria" -> "Batería"
+        "actuacion" -> Str.get(R.string.ui009)
+        "bateria" -> Str.get(R.string.ui010)
         else -> "Equilibrado"
     }
 
@@ -547,8 +548,8 @@ class MotorsFragment : Fragment(), io.teyzen.iaoptimizer.VisibleTab {
         val badge = root.findViewById<TextView>(R.id.thermal_gov_badge)
         val capHint = root.findViewById<TextView>(R.id.thermal_cap_hint)
         if (a == null) {
-            govHint.text = "Sin lecturas todavía"
-            capHint?.text = "Sin lecturas todavía"
+            govHint.text = Str.get(R.string.ui001)
+            capHint?.text = Str.get(R.string.ui001)
             return
         }
         govHint.text = String.format(
@@ -580,11 +581,11 @@ class MotorsFragment : Fragment(), io.teyzen.iaoptimizer.VisibleTab {
         val title = root.findViewById<TextView>(R.id.evidence_title) ?: return
         val e = a?.journal?.firstOrNull()
         if (e == null) {
-            title.text = "Sin evidencia todavía"
+            title.text = Str.get(R.string.ui029)
             root.findViewById<TextView>(R.id.evidence_time)?.text = "—"
             root.findViewById<TextView>(R.id.evidence_kind)?.text = "—"
             root.findViewById<TextView>(R.id.evidence_body)?.text =
-                "El motor registrará aquí su última decisión medida con antes y después."
+                Str.get(R.string.ui018)
             return
         }
         title.text = e.reason.ifEmpty { "Ciclo del motor" }
@@ -627,7 +628,7 @@ class MotorsFragment : Fragment(), io.teyzen.iaoptimizer.VisibleTab {
         sb.append("  • Pantalla: resolución y refresco\n\n")
         sb.append("Cada cambio se verifica con relectura y queda registrado en el Diario.")
         androidx.appcompat.app.AlertDialog.Builder(requireContext())
-            .setTitle("¿Qué hace IA Motors?")
+            .setTitle(Str.get(R.string.ui033))
             .setMessage(sb.toString())
             .setPositiveButton("Cerrar", null)
             .show()
@@ -679,14 +680,14 @@ class MotorsFragment : Fragment(), io.teyzen.iaoptimizer.VisibleTab {
             return
         }
         val score = layoutInflater.inflate(R.layout.item_row, box, false)
-        score.findViewById<TextView>(R.id.rowTitle).text = "Satisfacción"
+        score.findViewById<TextView>(R.id.rowTitle).text = Str.get(R.string.ui187)
         score.findViewById<TextView>(R.id.rowValue).text = String.format(
             Locale.US, "%.3f / Objetivo %.3f", a.satisfaction, a.target
         )
         box.addView(score)
         // Los objetivos ya vienen 0..100 del daemon: no se multiplican otra vez.
-        metric(box, "Actuación", a.actuacion.toInt().coerceIn(0, 100), R.color.primary)
-        metric(box, "Batería", a.bateria.toInt().coerceIn(0, 100), R.color.secondary)
+        metric(box, Str.get(R.string.ui009), a.actuacion.toInt().coerceIn(0, 100), R.color.primary)
+        metric(box, Str.get(R.string.ui010), a.bateria.toInt().coerceIn(0, 100), R.color.secondary)
         metric(box, "Espacio térmico", a.espacio.toInt().coerceIn(0, 100), R.color.warning)
     }
 
@@ -737,7 +738,7 @@ class MotorsFragment : Fragment(), io.teyzen.iaoptimizer.VisibleTab {
 
     private fun applyKnob(path: String, value: String, onApplied: ((String) -> Unit)? = null) {
         if (aiActive) {
-            Toast.makeText(requireContext(), "IA Motors está activa: apágala en Inicio para control manual", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), Str.get(R.string.ui123), Toast.LENGTH_SHORT).show()
             return
         }
         thread {
@@ -751,7 +752,7 @@ class MotorsFragment : Fragment(), io.teyzen.iaoptimizer.VisibleTab {
                 }
                 Toast.makeText(
                     requireContext(),
-                    if (r.isEmpty()) "sin conexión" else note.ifEmpty { "aplicado" },
+                    if (r.isEmpty()) Str.get(R.string.ui004) else note.ifEmpty { "aplicado" },
                     Toast.LENGTH_SHORT
                 ).show()
                 if (r.contains("\"ok\":true")) {
@@ -875,19 +876,19 @@ class MotorsFragment : Fragment(), io.teyzen.iaoptimizer.VisibleTab {
         val box = binding.root.findViewById<LinearLayout>(R.id.aprendBox) ?: return
         box.removeAllViews()
         if (a == null) {
-            row(box, "Aprendizaje", "Sin datos")
+            row(box, "Aprendizaje", Str.get(R.string.ui196))
             return
         }
         header(box, "Muestra")
         row(box, "Ventana", String.format(Locale.US, "%.1f h", a.windowHours))
-        row(box, "Decisiones verificadas", a.verified.toString())
-        row(box, "Decisiones medidas", a.measured.toString())
-        row(box, "Anulaciones del usuario", a.overrides.toString())
-        row(box, "Decisiones en muestra", a.sample.toString())
+        row(box, Str.get(R.string.ui073), a.verified.toString())
+        row(box, Str.get(R.string.ui072), a.measured.toString())
+        row(box, Str.get(R.string.ui040), a.overrides.toString())
+        row(box, Str.get(R.string.ui071), a.sample.toString())
         val honest = a.sample > 0
         row(
             box,
-            "Honestidad del aprendizaje",
+            Str.get(R.string.ui121),
             if (honest) {
                 val pct = (a.honesty * 100).toInt()
                 val verif = a.verified.coerceAtLeast(0)
@@ -915,7 +916,7 @@ class MotorsFragment : Fragment(), io.teyzen.iaoptimizer.VisibleTab {
         box.addView(hint)
 
         if (a.weights.isNotEmpty()) {
-            header(box, "Pesos térmicos (peso °C por muestra verificada)")
+            header(box, Str.get(R.string.ui170))
             a.weights.take(12).forEach {
                 row(
                     box,
@@ -925,7 +926,7 @@ class MotorsFragment : Fragment(), io.teyzen.iaoptimizer.VisibleTab {
             }
         }
         if (a.perApp.isNotEmpty()) {
-            header(box, "Por app")
+            header(box, Str.get(R.string.ui173))
             a.perApp.take(10).forEach { row(box, it.app, "${it.verified} verificadas") }
         }
     }
@@ -960,13 +961,13 @@ class MotorsFragment : Fragment(), io.teyzen.iaoptimizer.VisibleTab {
     private fun paintTermico(box: LinearLayout, json: String) {
         try {
             val o = org.json.JSONObject(json)
-            header(box, "Control térmico")
-            row(box, "Temperatura de control", String.format(Locale.US, "%.1f °C", o.optDouble("control_c", 0.0)))
+            header(box, Str.get(R.string.ui005))
+            row(box, Str.get(R.string.ui030), String.format(Locale.US, "%.1f °C", o.optDouble("control_c", 0.0)))
             row(box, "Batería / chip", String.format(Locale.US, "%.1f / %.1f °C",
                 o.optDouble("battery_c", 0.0), o.optDouble("soc_c", 0.0)))
             row(box, "Objetivo", String.format(Locale.US, "%.1f °C", o.optDouble("target_c", 0.0)))
             val intensidad = o.optDouble("intensity", 0.0)
-            row(box, "Limitación ahora", String.format(Locale.US, "%.0f %%", intensidad * 100))
+            row(box, Str.get(R.string.ui022), String.format(Locale.US, "%.0f %%", intensidad * 100))
             row(box, "Actuador", Labels.choice("", "", o.optString("actuator", "-")))
             row(box, "Intervenciones", o.optInt("interventions", 0).toString())
             if (intensidad < 0.05) {
@@ -975,7 +976,7 @@ class MotorsFragment : Fragment(), io.teyzen.iaoptimizer.VisibleTab {
                 row(box, "Estado", "Limitando para no pasar del objetivo.")
             }
         } catch (e: Exception) {
-            header(box, "Control térmico")
+            header(box, Str.get(R.string.ui005))
             row(box, "Estado", "sin datos")
         }
     }
@@ -992,7 +993,7 @@ class MotorsFragment : Fragment(), io.teyzen.iaoptimizer.VisibleTab {
             null
         }
         if (warns == null || warns.length() == 0) {
-            header(box, "Avisos del kernel")
+            header(box, Str.get(R.string.ui047))
             row(box, "Estado", "Sin avisos: todos los controles son accesibles")
             return
         }
@@ -1047,9 +1048,9 @@ class MotorsFragment : Fragment(), io.teyzen.iaoptimizer.VisibleTab {
         } catch (e: Exception) {
             row(box, "Dispositivo", dev.ifEmpty { "sin datos" })
         }
-        header(box, "Diagnóstico")
+        header(box, Str.get(R.string.ui017))
         if (rep == null || rep.findings.isEmpty()) {
-            row(box, "Diagnóstico", "Sin hallazgos")
+            row(box, Str.get(R.string.ui017), "Sin hallazgos")
         } else {
             rep.findings.forEach {
                 val color = resources.getColor(if (it.ok) R.color.success else R.color.warning, null)
@@ -1066,29 +1067,29 @@ class MotorsFragment : Fragment(), io.teyzen.iaoptimizer.VisibleTab {
             }
         }
         if (rep != null && rep.blacklist.isNotEmpty()) {
-            header(box, "Excluidos por el usuario")
+            header(box, Str.get(R.string.ui096))
             rep.blacklist.forEach { row(box, "excluido", it) }
         }
         // Autovigilancia (antes en la solapa Avisos, ahora junto al sistema).
         try {
             val o = JSONObject(auditJson)
             header(box, "Autovigilancia")
-            row(box, "Ciclo de auditoría", o.optInt("cycle", 0).toString())
-            row(box, "Controles escribibles", o.optInt("writable", 0).toString())
-            row(box, "Controles de solo lectura", o.optInt("read_only", 0).toString())
+            row(box, Str.get(R.string.ui054), o.optInt("cycle", 0).toString())
+            row(box, Str.get(R.string.ui064), o.optInt("writable", 0).toString())
+            row(box, Str.get(R.string.ui063), o.optInt("read_only", 0).toString())
             val healed = o.optJSONArray("healed")
             if (healed != null && healed.length() > 0) {
-                header(box, "Correcciones automáticas")
+                header(box, Str.get(R.string.ui066))
                 for (i in 0 until healed.length()) row(box, "Corregido", healed.optString(i))
             }
             val failures = o.optJSONArray("failures")
             if (failures != null && failures.length() > 0) {
-                header(box, "Nodos caídos")
-                for (i in 0 until failures.length()) row(box, "Caído", failures.optString(i))
+                header(box, Str.get(R.string.ui157))
+                for (i in 0 until failures.length()) row(box, Str.get(R.string.ui052), failures.optString(i))
             }
             val errors = o.optJSONArray("errors")
             if (errors != null && errors.length() > 0) {
-                header(box, "Errores sin resolver")
+                header(box, Str.get(R.string.ui090))
                 for (i in 0 until errors.length()) {
                     val e = errors.optJSONObject(i) ?: continue
                     row(box, "Error", Labels.choice("", "", e.optString("kind")) + " · " + e.optString("path").substringAfterLast('/'))
@@ -1096,7 +1097,7 @@ class MotorsFragment : Fragment(), io.teyzen.iaoptimizer.VisibleTab {
             }
             val bl = o.optJSONArray("blacklist")
             if (bl != null && bl.length() > 0) {
-                header(box, "Rutas aisladas")
+                header(box, Str.get(R.string.ui185))
                 for (i in 0 until bl.length()) row(box, "Aislada", bl.optString(i).substringAfterLast('/'))
             }
         } catch (e: Exception) {
@@ -1114,7 +1115,7 @@ class MotorsFragment : Fragment(), io.teyzen.iaoptimizer.VisibleTab {
                     bridge.runAudit()
                     activity?.runOnUiThread {
                         if (_binding == null) return@runOnUiThread
-                        Toast.makeText(requireContext(), "Auditoría ejecutada", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(requireContext(), Str.get(R.string.ui046), Toast.LENGTH_SHORT).show()
                         refresh()
                     }
                 }
@@ -1143,7 +1144,7 @@ class MotorsFragment : Fragment(), io.teyzen.iaoptimizer.VisibleTab {
                     activity?.runOnUiThread {
                         if (_binding == null) return@runOnUiThread
                         val note = try { JSONObject(r).optString("detail", "") } catch (e: Exception) { "" }
-                        Toast.makeText(requireContext(), note.ifEmpty { "sin conexión" }, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(requireContext(), note.ifEmpty { Str.get(R.string.ui004) }, Toast.LENGTH_SHORT).show()
                     }
                 }
             }

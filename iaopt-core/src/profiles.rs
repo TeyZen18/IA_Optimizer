@@ -111,19 +111,26 @@ pub fn plan_with_cap(profile: Profile, knobs: &[Knob], user_cap: Option<f32>) ->
                     maxk.current.as_ref().and_then(|s| s.parse::<u64>().ok()),
                     k.current.as_ref().and_then(|s| s.parse::<u64>().ok()),
                 ) {
-                    let ceiling = cur.min(base);
+                    // El techo de referencia es el maximo del chip. No se
+                    // sube por encima del tope actual del vendor: si el
+                    // dispositivo ya trae scaling_max_freq mas bajo, un perfil
+                    // de ahorro no debe levantar esa limitacion.
+                    let ceiling = if base > 0 { base } else { cur };
                     let mut target = ((ceiling as f32 * cap).round() as u64).max(floor);
                     if target > ceiling {
                         target = ceiling;
+                    }
+                    if target > cur {
+                        target = cur;
                     }
                     // El kernel solo acepta valores de su tabla: pedir uno
                     // intermedio dejaria el nodo en una frecuencia distinta.
                     if !avail.is_empty() {
                         if let Some(nearest) = crate::sysfs::nearest_freq(&avail, target) {
-                            target = nearest;
+                            target = nearest.min(cur);
                         }
                     }
-                    if target < ceiling {
+                    if target < cur {
                         actions.push(Action {
                             path: k.path.clone(),
                             value: target.to_string(),

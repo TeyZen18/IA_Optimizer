@@ -1,4 +1,5 @@
 package io.teyzen.iaoptimizer.core
+import io.teyzen.iaoptimizer.core.Str
 
 import org.json.JSONObject
 
@@ -75,7 +76,7 @@ object Models {
             cpuMhz = o.optJSONObject("cpu")?.optLong("cur_mhz", 0) ?: 0L,
             cpuMaxMhz = o.optJSONObject("cpu")?.optLong("max_mhz", 0) ?: 0L,
             governor = readGovernor(),
-            // "RAM en uso" es memoria ocupada real, no la presión PSI (que es
+            // Str.get(R.string.ui183) es memoria ocupada real, no la presión PSI (que es
             // otra métrica): se deriva de total y disponible.
             ramPct = if (mem.optLong("total_mb", 0) > 0) {
                 ((mem.optLong("total_mb", 0) - mem.optLong("avail_mb", 0)).toFloat() /

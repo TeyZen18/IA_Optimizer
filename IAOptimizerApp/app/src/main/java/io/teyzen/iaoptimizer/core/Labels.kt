@@ -1,4 +1,6 @@
 package io.teyzen.iaoptimizer.core
+import io.teyzen.iaoptimizer.R
+import io.teyzen.iaoptimizer.core.Str
 
 /**
  * Traduce los nombres tecnicos del kernel a lenguaje claro para el usuario.
@@ -15,148 +17,148 @@ object Labels {
 
     private val exact: Map<String, Info> = mapOf(
         "scaling_max_freq" to Info(
-            "Frecuencia máxima del procesador",
-            "Velocidad tope que puede alcanzar la CPU. Bajarla ahorra batería y calor.",
+            Str.get(R.string.ui006),
+            Str.get(R.string.ui220),
             "MHz", numeric = true
         ),
         "scaling_min_freq" to Info(
-            "Frecuencia mínima del procesador",
-            "Velocidad de reposo de la CPU. Subirla responde antes.",
+            Str.get(R.string.ui020),
+            Str.get(R.string.ui216),
             "MHz", numeric = true
         ),
         "scaling_governor" to Info(
-            "Gobernador de CPU",
-            "Cómo el sistema reparte el trabajo entre los núcleos.",
+            Str.get(R.string.ui021),
+            Str.get(R.string.ui015),
             null
         ),
         "cpuinfo_max_freq" to Info(
-            "Frecuencia máxima soportada",
+            Str.get(R.string.ui105),
             "Tope físico del procesador; solo informativo.",
             "MHz", numeric = true
         ),
         "cpuinfo_min_freq" to Info(
-            "Frecuencia mínima soportada",
+            Str.get(R.string.ui107),
             "Mínimo físico del procesador; solo informativo.",
             "MHz", numeric = true
         ),
         "scaling_cur_freq" to Info(
-            "Frecuencia actual de la CPU",
+            Str.get(R.string.ui101),
             "Velocidad en este momento; solo lectura.",
             "MHz", numeric = true
         ),
         "scaling_available_governors" to Info(
-            "Gobernadores disponibles",
-            "Estrategias de CPU que acepta este dispositivo.",
+            Str.get(R.string.ui112),
+            Str.get(R.string.ui095),
             null
         ),
         "scheduler" to Info(
             "Planificador de disco (E/S)",
-            "Orden en que se leen y escriben los datos.",
+            Str.get(R.string.ui161),
             null
         ),
         "comp_algorithm" to Info(
-            "Algoritmo de compresión (ZRAM)",
-            "Cómo se comprime la memoria para aprovechar más RAM.",
+            Str.get(R.string.ui039),
+            Str.get(R.string.ui069),
             null
         ),
         "gpu_max_freq" to Info(
-            "Frecuencia máxima de la GPU",
-            "Tope de velocidad del gráfico. Bajarla ahorra batería.",
+            Str.get(R.string.ui104),
+            Str.get(R.string.ui211),
             "MHz", numeric = true
         ),
         "gpu_min_freq" to Info(
-            "Frecuencia mínima de la GPU",
-            "Velocidad de reposo del gráfico.",
+            Str.get(R.string.ui106),
+            Str.get(R.string.ui217),
             "MHz", numeric = true
         ),
         "gpu_clk" to Info(
-            "Frecuencia de la GPU",
-            "Velocidad del gráfico.",
+            Str.get(R.string.ui019),
+            Str.get(R.string.ui218),
             "MHz", numeric = true
         ),
         "refresh_rate" to Info(
-            "Tasa de refresco de pantalla",
-            "Veces por segundo que se redibuja la imagen.",
+            Str.get(R.string.ui205),
+            Str.get(R.string.ui031),
             "Hz", numeric = true
         ),
         "density" to Info(
-            "Densidad de pantalla",
-            "Tamaño de los elementos en pantalla.",
+            Str.get(R.string.ui074),
+            Str.get(R.string.ui201),
             "dpi", numeric = true
         ),
         "resolution" to Info(
-            "Resolución de pantalla",
-            "Cantidad de píxeles del panel.",
+            Str.get(R.string.ui184),
+            Str.get(R.string.ui011),
             null
         ),
         "tcp_congestion_control" to Info(
-            "Control de congestión de red",
-            "Cómo se reparte el ancho de banda.",
+            Str.get(R.string.ui014),
+            Str.get(R.string.ui016),
             null
         ),
         "zram" to Info(
-            "Memoria comprimida (ZRAM)",
-            "Comprime datos en RAM para equivocar más memoria.",
+            Str.get(R.string.ui007),
+            Str.get(R.string.ui058),
             null
         ),
         "swappiness" to Info(
-            "Intercambio de memoria (swap)",
-            "Qué tanto se usa la memoria comprimida.",
+            Str.get(R.string.ui129),
+            Str.get(R.string.ui026),
             null, numeric = true
         ),
         "cpufreq_power_mode" to Info(
-            "Modo de energía del procesador",
-            "Perfil eléctrico del chip: rendimiento o ahorro.",
+            Str.get(R.string.ui148),
+            Str.get(R.string.ui169),
             null
         ),
         "hard_userlimit_max_cpu_freq" to Info(
-            "Límite manual de frecuencia",
-            "Techo de CPU fijado por el sistema o por ti.",
+            Str.get(R.string.ui139),
+            Str.get(R.string.ui206),
             "MHz", numeric = true
         ),
         "bypass" to Info(
-            "Bypass térmico",
-            "Ignora la limitación por temperatura al cargar.",
+            Str.get(R.string.ui051),
+            Str.get(R.string.ui127),
             null
         ),
         "sched_latency_ns" to Info(
-            "Latencia del planificador",
-            "Ventana de tiempo en la que el procesador reparte el trabajo entre tareas.",
+            Str.get(R.string.ui133),
+            Str.get(R.string.ui221),
             "ns", numeric = true
         ),
         "sched_min_granularity_ns" to Info(
-            "Precisión de planificación",
-            "Cómo de fino reparte el procesador el tiempo entre tareas.",
+            Str.get(R.string.ui177),
+            Str.get(R.string.ui068),
             "ns", numeric = true
         ),
         "sched_wakeup_granularity_ns" to Info(
-            "Sensibilidad al despertar",
-            "Qué pronto se reactiva una tarea que estaba en reposo.",
+            Str.get(R.string.ui191),
+            Str.get(R.string.ui182),
             "ns", numeric = true
         ),
         "rmem_max" to Info(
-            "Memoria máxima de recepción",
-            "Tamaño del búfer de red al recibir datos.",
+            Str.get(R.string.ui144),
+            Str.get(R.string.ui203),
             null, numeric = true
         ),
         "wmem_max" to Info(
-            "Memoria máxima de envío",
-            "Tamaño del búfer de red al enviar datos.",
+            Str.get(R.string.ui143),
+            Str.get(R.string.ui202),
             null, numeric = true
         ),
         "dirty_background_ratio" to Info(
-            "Escritura en segundo plano",
-            "Porcentaje de memoria que se escribe al disco sin frenar las apps.",
+            Str.get(R.string.ui091),
+            Str.get(R.string.ui175),
             "%", numeric = true
         ),
         "dirty_ratio" to Info(
-            "Umbral de escritura",
-            "Porcentaje de memoria que fuerza una escritura inmediata.",
+            Str.get(R.string.ui212),
+            Str.get(R.string.ui174),
             "%", numeric = true
         ),
         "tcp_congestion_control" to Info(
-            "Control de congestión de red",
-            "Cómo se reparte el ancho de banda.",
+            Str.get(R.string.ui014),
+            Str.get(R.string.ui016),
             null
         )
     )
@@ -186,50 +188,50 @@ object Labels {
     private fun fallback(domain: String, path: String, leaf: String): Info {
         return when {
             leaf.endsWith("scaling_governor") || domain.equals("cpu_governor", true) ->
-                Info("Gobernador de CPU", "Cómo el sistema reparte el trabajo entre los núcleos.")
+                Info(Str.get(R.string.ui021), Str.get(R.string.ui015))
             leaf.endsWith("scaling_max_freq") ->
-                Info("Frecuencia máxima del procesador", "Velocidad tope de la CPU.", "MHz", true)
+                Info(Str.get(R.string.ui006), Str.get(R.string.ui032), "MHz", true)
             leaf.endsWith("scaling_min_freq") ->
-                Info("Frecuencia mínima del procesador", "Velocidad de reposo de la CPU.", "MHz", true)
+                Info(Str.get(R.string.ui020), Str.get(R.string.ui215), "MHz", true)
             leaf.contains("scheduler") || path.contains("queue/") -> {
                 val dev = Regex("/sys/block/([^/]+)/").find(path)?.groupValues?.get(1)
                 Info(
                     if (dev != null) "Planificador de disco · $dev" else "Planificador de disco (E/S)",
-                    "Orden de lectura y escritura del almacenamiento."
+                    Str.get(R.string.ui160)
                 )
             }
             path.contains("kgsl") || path.contains("mali") || path.contains("devfreq") ||
                 domain.equals("gpu", true) ->
-                Info("Frecuencia de la GPU", "Velocidad del procesador gráfico.", "MHz", true)
+                Info(Str.get(R.string.ui019), Str.get(R.string.ui219), "MHz", true)
             path.contains("thermal") || domain.equals("thermal", true) ->
-                Info("Control térmico", "Límites para proteger el dispositivo del calor.")
+                Info(Str.get(R.string.ui005), Str.get(R.string.ui140))
             path.contains("zram") ->
-                Info("Memoria comprimida (ZRAM)", "Más memoria útil comprimiendo datos.")
+                Info(Str.get(R.string.ui007), Str.get(R.string.ui153))
             path.contains("swappiness") || path.contains("swap") ->
-                Info("Intercambio de memoria", "Qué tanto se usa la memoria comprimida.", null, true)
+                Info(Str.get(R.string.ui128), Str.get(R.string.ui026), null, true)
             path.contains("tcp") || path.contains("network") ->
-                Info("Red", "Ajustes de conexión y ancho de banda.")
+                Info("Red", Str.get(R.string.ui038))
             path.contains("ppm") || path.contains("mtk") ->
-                Info("Gestión de potencia del chip", "Modos eléctricos del procesador (PPM).")
+                Info(Str.get(R.string.ui110), Str.get(R.string.ui150))
             path.contains("battery") || path.contains("charger") ->
-                Info("Batería y carga", "Comportamiento de la carga y el consumo.")
+                Info(Str.get(R.string.ui049), Str.get(R.string.ui057))
             else -> Info(
                 leaf.replace('_', ' ')
                     .replaceFirstChar { it.uppercase() },
-                "Ajuste avanzado del dispositivo."
+                Str.get(R.string.ui037)
             )
         }
     }
 
     /** Secciones con nombre claro (nunca el nombre interno del dominio). */
     fun domain(domain: String): String = when (domain.lowercase()) {
-        "cpu", "cpu_governor", "cpu_freq" -> "Procesador (CPU)"
-        "gpu", "devfreq", "kgsl", "mali" -> "Gráficos (GPU)"
-        "memory", "io", "scheduler", "zram", "swap" -> "Memoria y almacenamiento"
+        "cpu", "cpu_governor", "cpu_freq" -> Str.get(R.string.ui180)
+        "gpu", "devfreq", "kgsl", "mali" -> Str.get(R.string.ui118)
+        "memory", "io", "scheduler", "zram", "swap" -> Str.get(R.string.ui145)
         "display", "screen", "panel" -> "Pantalla"
         "network", "net", "wifi" -> "Red"
-        "thermal", "temperature", "battery", "charger" -> "Energía y temperatura"
-        "ppm", "mtk", "platform" -> "Gestión del chip"
+        "thermal", "temperature", "battery", "charger" -> Str.get(R.string.ui085)
+        "ppm", "mtk", "platform" -> Str.get(R.string.ui111)
         else -> domain.replace('_', ' ').replaceFirstChar { it.uppercase() }
     }
 
@@ -238,11 +240,11 @@ object Labels {
         val leaf = path.substringAfterLast('/')
         return when {
             leaf.endsWith("scaling_governor") -> when (raw) {
-                "performance" -> "Rendimiento máximo"
-                "powersave" -> "Ahorro de energía"
+                "performance" -> Str.get(R.string.ui008)
+                "powersave" -> Str.get(R.string.ui003)
                 "schedutil" -> "Adaptativo"
                 "walt" -> "Adaptativo"
-                "ondemand" -> "Según demanda"
+                "ondemand" -> Str.get(R.string.ui190)
                 "conservative" -> "Conservador"
                 "interactive" -> "Interactivo"
                 "userspace" -> "Manual"
@@ -250,9 +252,9 @@ object Labels {
             }
             leaf.contains("scheduler") -> when (raw) {
                 "none" -> "Ninguno"
-                "noop" -> "Sin reordenar"
-                "deadline" -> "Plazo fijo"
-                "mq-deadline" -> "Plazo fijo multicola"
+                "noop" -> Str.get(R.string.ui199)
+                "deadline" -> Str.get(R.string.ui171)
+                "mq-deadline" -> Str.get(R.string.ui172)
                 "kyber" -> "Kyber"
                 "cfq" -> "CFQ"
                 "bfq" -> "BFQ"
@@ -260,16 +262,16 @@ object Labels {
             }
             leaf == "cpufreq_power_mode" -> when (raw.trim()) {
                 "0" -> "Normal"
-                "1" -> "Ahorro de energía"
-                "2" -> "Modo juego"
-                "3" -> "Rendimiento máximo"
+                "1" -> Str.get(R.string.ui003)
+                "2" -> Str.get(R.string.ui149)
+                "3" -> Str.get(R.string.ui008)
                 else -> {
                     val v = raw.lowercase()
                     when {
                         v.contains("default") || v.contains("normal") -> "Normal"
-                        v.contains("low") -> "Ahorro de energía"
-                        v.contains("perf") || v.contains("high") -> "Rendimiento máximo"
-                        v.contains("save") -> "Ahorro de energía"
+                        v.contains("low") -> Str.get(R.string.ui003)
+                        v.contains("perf") || v.contains("high") -> Str.get(R.string.ui008)
+                        v.contains("save") -> Str.get(R.string.ui003)
                         else -> raw
                     }
                 }
@@ -289,20 +291,20 @@ object Labels {
     /** Resumen del motor en lenguaje claro. */
     fun reason(raw: String): String {
         val t = raw.trim()
-        if (t.isEmpty() || t == "-") return "Sin novedad: todo en orden."
+        if (t.isEmpty() || t == "-") return Str.get(R.string.ui198)
         return when {
-            t.contains("histéresis", true) ->
-                "Se mantiene el modo actual: no hizo falta ningún cambio."
-            t.contains("sin cambios", true) || t.contains("Sin cambios", true) ->
-                "No se cambió nada: el modo actual sigue siendo el mejor."
-            t.contains("pantalla apagada", true) ->
-                "Pantalla apagada: el motor está en espera."
-            t.contains("SoC por encima", true) ->
-                "El procesador está muy caliente: se limita el rendimiento para protegerlo."
-            t.contains("batería a", true) ->
-                "La batería está caliente: se limita el rendimiento para protegerla."
+            t.contains(Str.get(R.string.ui224), true) ->
+                Str.get(R.string.ui188)
+            t.contains(Str.get(R.string.ui226), true) || t.contains(Str.get(R.string.ui192), true) ->
+                Str.get(R.string.ui154)
+            t.contains(Str.get(R.string.ui225), true) ->
+                Str.get(R.string.ui165)
+            t.contains(Str.get(R.string.ui200), true) ->
+                Str.get(R.string.ui082)
+            t.contains(Str.get(R.string.ui223), true) ->
+                Str.get(R.string.ui132)
             t.contains("equilibrio", true) ->
-                "Equilibrio entre rendimiento y consumo."
+                Str.get(R.string.ui089)
             else -> t.replaceFirstChar { it.uppercase() }
         }
     }
@@ -311,15 +313,15 @@ object Labels {
     fun mode(profile: String): Info = when (profile) {
         "eco" -> Info(
             "Eco",
-            "Activa el ahorro de batería del sistema, limita la CPU y usa el gobernador de bajo consumo."
+            Str.get(R.string.ui036)
         )
         "performance" -> Info(
             "Rendimiento",
-            "Desbloquea la frecuencia máxima y usa el gobernador de máximo rendimiento."
+            Str.get(R.string.ui075)
         )
         else -> Info(
             "Balanceado",
-            "Equilibrio entre fluidez y consumo: gobernador adaptativo y sin límites extra."
+            Str.get(R.string.ui088)
         )
     }
 }

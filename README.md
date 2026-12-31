@@ -5,7 +5,7 @@
 ![Android](https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84?logo=android&logoColor=white)
 ![Root](https://img.shields.io/badge/Root-KernelSU%20%7C%20Magisk%20%7C%20APatch-blue)
 ![Licencia](https://img.shields.io/badge/Licencia-Apache--2.0-blue)
-![Módulo](https://img.shields.io/badge/M%C3%B3dulo-v0.9.11-informational)
+![Módulo](https://img.shields.io/badge/M%C3%B3dulo-v1.1.0-informational)
 
 **Optimizador adaptativo de rendimiento y batería para Android con root.**
 Módulo *systemless* (KernelSU / Magisk / APatch) con un daemon en **Rust** de bajo
@@ -136,6 +136,15 @@ app de sistema; también puede compilarse e instalarse por separado.
   limpieza de cachés, clips de pantalla, copia de seguridad y consola de registro.
 - Monitor de tareas por consumo de CPU.
 
+### Idiomas
+La app incluye un selector en **Ajustes > Idioma** con Español, English,
+Português y Français. El cambio se aplica al recargar la pantalla. En esta
+versión están traducidos los textos fijos de toda la interfaz: Inicio, IA
+Motors, Aplicaciones, panel in-game, HUD, notificaciones y las pantallas de
+Ajustes (Registro, Acerca de, Idioma y Actualización). Las etiquetas y valores
+técnicos dinámicos (nodos, comandos, formatos) mantienen su nombre original.
+Los nombres propios **IA Motors** y **IA Optimizer** no se traducen.
+
 ---
 
 ## Capturas de pantalla
@@ -150,7 +159,7 @@ Más vistas: [Controles por tarjetas](docs/screenshots/03-controles.png) · [Ene
 
 ## Actualización desde la app
 
-La companion **0.9.13** incluye una pestaña **Ajustes > Actualizar** y un chequeo
+La companion **1.1.0** incluye una pestaña **Ajustes > Actualizar** y un chequeo
 silencioso al abrir la app (máximo una vez cada 6 h). Consulta la última release
 de GitHub (`releases/latest`), muestra la versión de app y de módulo disponible,
 los cambios y dos acciones:
@@ -160,10 +169,10 @@ los cambios y dos acciones:
 - **Descargar ZIP**: baja el módulo para flashearlo en Magisk/KernelSU
   (Modules > Install from storage) y reiniciar.
 
-La comparación usa versiones semánticas (0.9.13 vs 0.9.12, etc.). Requiere
+La comparación usa versiones semánticas (1.1.0 vs 0.9.12, etc.). Requiere
 internet; si no hay conexión, la app indica que no pudo comprobar. Los archivos
-se guardan en `Download/` con el nombre del activo (`IAOptimizer-v0.9.13.apk`,
-`IA_Optimizer-v0.9.11.zip`).
+se guardan en `Download/` con el nombre del activo (`IAOptimizer-v1.1.0.apk`,
+`IA_Optimizer-v1.1.0.zip`).
 
 ## Requisitos
 
@@ -224,6 +233,15 @@ ejecutar `tools/deploy.sh`.
 
 `build.ps1` usa `tar.exe` (bsdtar) para que las entradas del zip usen separador `/`,
 como espera Magisk/KernelSU. Requiere el NDK y la APK ya compilada.
+
+### Verificación
+
+- GitHub Actions (`.github/workflows/ci.yml`): `cargo test --workspace` en Linux,
+  `bash -n` de los scripts y compilación de los tests para `aarch64-linux-android`.
+- `cargo test -p iaopt-core` es multiplataforma. En el host Windows, `cargo test -p iaopt-daemon`
+  puede fallar por APIs Unix/Android (`std::os::unix`); para esa validación usa CI en Linux
+  o el dispositivo. `cargo check --workspace --tests --target aarch64-linux-android`
+  comprueba que los tests compilan para el destino real.
 
 ---
 
@@ -292,9 +310,11 @@ El daemon expone JSON por `127.0.0.1:8080` (solo loopback). Endpoints principale
 | GET | `/api/games` | apps marcadas como juego |
 | GET | `/api/command_center` | centro de comando en vivo |
 | GET | `/api/warnings` | nodos que el kernel rechazó (honestidad) |
+| GET/POST | `/api/safety` | snapshot, deshacer último cambio, restablecer y modo seguro |
 | GET | `/api/selftest`* | (*selftest es subcomando CLI: `iaopt selftest`) |
 
-CLI del binario: `iaopt serve | scan | state | telemetry | selftest | device | …`
+CLI del binario: `iaopt serve | scan | state | telemetry | selftest | device | safety | …`
+(`iaopt safety '{"action":"undo"}'` para deshacer desde la terminal)
 (`iaopt --help` para la lista completa).
 
 ---
@@ -312,6 +332,14 @@ CLI del binario: `iaopt serve | scan | state | telemetry | selftest | device | �
   corriente/contador reales, no solo con la relectura del nodo.
 - **Restauración exacta**: los ajustes de sesión (DND, brillo, FPS) y el interruptor
   maestro guardan el estado previo y lo restauran, incluso tras un crash del daemon.
+- **Reversibilidad del kernel**: antes de cada perfil, ajuste manual o intervención de
+  la IA se guarda un snapshot de los nodos que se tocan en
+  `/data/adb/ia_optimizer/safety/last.json`. La app puede deshacer ese cambio o
+  restablecer frecuencias de fábrica con perfil equilibrado. Si el proceso muere a
+  mitad de una escritura, queda un marcador `pending` y el arranque siguiente
+  restaura el snapshot y activa modo seguro (nada automático). Los snapshots guardan
+  nodos, no la copia de configuración; el export/import de la app sigue siendo
+  independiente.
 - **Anti-bootloop**: `post-fs-data.sh` cuenta arranques fallidos y desactiva el módulo
   si el daemon muere repetidamente; el contador se reinicia en arranques buenos.
 - **Sin telemetría externa**: no hay nube, ni analytics, ni conexiones salientes.

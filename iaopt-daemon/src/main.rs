@@ -27,6 +27,7 @@ mod perapp;
 mod recorder;
 mod repair;
 mod renderer;
+mod safety;
 mod selftest;
 mod session;
 mod state;
@@ -147,6 +148,11 @@ fn main() {
         "features" => {
             let st = make_state(&args);
             out!("{}", features_json(&st));
+        }
+        "safety" => {
+            let st = make_state(&args);
+            let body = args.get(2).map(|s| s.as_str()).unwrap_or("{\"action\":\"status\"}");
+            out!("{}", safety::handle(&st, body));
         }
         "repair" => {
             let st = make_state(&args);
@@ -427,7 +433,12 @@ fn main() {
                 why: "CLI/WebUI".into(),
                 pin: false,
             };
+            if let Err(e) = crate::safety::prepare(&st, "ajuste manual", &[action.clone()]) {
+                out!("{{\"ok\":false,\"detail\":{}}}", jstr(&e));
+                return;
+            }
             let rep = tuner::apply(&action, &st.sys_root);
+            let _ = crate::safety::commit(&st, &[rep.clone()]);
             if rep.applied {
                 automode::record_override(
                     path,
@@ -461,6 +472,9 @@ fn main() {
 
             let st = Arc::new(State::new(cfg.clone(), root));
             st.mark_started();
+            // Si quedó una escritura a medias o el modo seguro estaba activo,
+            // se restaura el último snapshot y se bloquea lo automático.
+            safety::recover_on_start(&st);
             agent::init();
             // Sesión de juego colgada de un crash: restaura DND/brillo/FPS
             // pendientes antes de empezar (nunca dejar el sistema tocado).
@@ -866,6 +880,8 @@ fn route(req: &Request, st: &State) -> Response {
         }
         ("GET", "/api/tools/backup") => Response::json(&tools::backup(st)),
         ("POST", "/api/tools/restore") => Response::json(&tools::restore(st, &req.body)),
+        ("GET", "/api/safety") => Response::json(&safety::status(st)),
+        ("POST", "/api/safety") => Response::json(&safety::handle(st, &req.body)),
         ("GET", "/api/quick-state") => {
             let key = qparam(&req.query, "key");
             let kind = if key.starts_with("wifi") { "wifi" } else { "data" };
@@ -1498,7 +1514,16 @@ fn ai_cycle(st: &State, force: bool) -> String {
         );
     }
     agent::set_activity(&format!("Aplicando {} → {}", a.path, a.value));
+    if let Err(e) = crate::safety::prepare(&st, "IA Motors", &[a.clone()]) {
+        agent::record("sin respaldo", &a.path, &e, "safety");
+        return format!(
+            "{{\"ok\":true,\"changed\":false,\"reason\":{},\"satisfaction\":{:.3}}}",
+            jstr(&s.reason),
+            sat0
+        );
+    }
     let rep = tuner::apply(&a, &st.sys_root);
+    let _ = crate::safety::commit(&st, &[rep.clone()]);
     if rep.applied {
         agent::set_activity(&format!("Verificado {} → {}", a.path, a.value));
     } else {

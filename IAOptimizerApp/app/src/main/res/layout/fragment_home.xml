@@ -45,7 +45,7 @@
                     android:paddingEnd="@dimen/space_md"
                     android:paddingTop="3dp"
                     android:paddingBottom="3dp"
-                    android:text="Motor activo"
+                    android:text="@string/ui151"
                     android:textColor="@color/text"
                     android:textSize="@dimen/text_label" />
             </LinearLayout>
@@ -119,7 +119,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Carga de CPU"
+                        android:text="@string/ui012"
                         android:textColor="@color/text_dim"
                         android:textSize="@dimen/text_label" />
 
@@ -150,7 +150,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Frecuencia de CPU"
+                        android:text="@string/ui102"
                         android:textColor="@color/text_dim"
                         android:textSize="@dimen/text_label" />
 
@@ -194,7 +194,7 @@
                 style="@style/SectionTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Lecturas en vivo" />
+                android:text="@string/ui136" />
 
             <GridLayout
                 android:id="@+id/statsBox"
@@ -218,7 +218,7 @@
                 style="@style/SectionTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Matriz de memoria" />
+                android:text="@string/ui141" />
 
             <LinearLayout
                 android:id="@+id/memoryBox"
@@ -241,7 +241,7 @@
                 style="@style/SectionTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Modo de energía" />
+                android:text="@string/ui147" />
 
             <com.google.android.material.button.MaterialButtonToggleGroup
                 android:id="@+id/profile_buttons"
@@ -281,7 +281,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_sm"
-                android:text="Equilibrio entre fluidez y consumo."
+                android:text="@string/ui087"
                 android:textColor="@color/text"
                 android:textSize="@dimen/text_caption" />
 
@@ -290,7 +290,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_sm"
-                android:text="Límite de frecuencia" />
+                android:text="@string/ui138" />
 
             <com.google.android.material.slider.Slider
                 android:id="@+id/freqCapSlider"
@@ -305,7 +305,7 @@
                 android:id="@+id/freqCapValue"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Sin límite: la CPU sube hasta donde pueda."
+                android:text="@string/ui197"
                 android:textColor="@color/text_dim"
                 android:textSize="@dimen/text_caption" />
 
@@ -314,7 +314,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xs"
-                android:text="IA Motors está gestionando el sistema. Apágala para control manual."
+                android:text="@string/ui125"
                 android:textColor="@color/warning"
                 android:textSize="@dimen/text_caption"
                 android:visibility="gone" />
@@ -333,7 +333,7 @@
                 android:id="@+id/switch_ai"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="IA Motors"
+                android:text="@string/ui002"
                 android:textColor="@color/text"
                 android:textSize="@dimen/text_caption"
                 android:textStyle="bold" />
@@ -341,7 +341,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Gobierna el sistema por ti: perfiles, límites y energía. Apágala para entrar en modo manual."
+                android:text="@string/ui114"
                 android:textColor="@color/text_dim"
                 android:textSize="@dimen/text_label" />
         </LinearLayout>
@@ -387,7 +387,7 @@
                 style="@style/SectionTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Estado del motor" />
+                android:text="@string/ui094" />
 
             <TextView
                 android:id="@+id/motor_phase"
@@ -424,7 +424,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_sm"
-                android:text="Hardware en vivo" />
+                android:text="@string/ui120" />
 
             <LinearLayout
                 android:id="@+id/hardwareBox"

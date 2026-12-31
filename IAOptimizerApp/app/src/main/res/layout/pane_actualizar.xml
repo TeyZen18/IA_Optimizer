@@ -13,7 +13,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Actualización"
+            android:text="@string/update_title"
             android:textColor="@color/primary"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -26,7 +26,7 @@
             android:fontFamily="monospace"
             android:textColor="@color/on_surface_variant"
             android:textSize="12sp"
-            android:text="App — · Módulo —" />
+            android:text="@string/update_versions_placeholder" />
 
         <TextView
             android:id="@+id/updateStatus"
@@ -35,7 +35,7 @@
             android:layout_marginTop="8dp"
             android:textColor="@color/text"
             android:textSize="13sp"
-            android:text="Toca «Comprobar ahora» para revisar si hay una versión nueva." />
+            android:text="@string/update_hint" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnCheckUpdate"
@@ -43,7 +43,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Comprobar ahora" />
+            android:text="@string/check_now" />
 
         <LinearLayout
             android:id="@+id/updateContent"
@@ -60,7 +60,7 @@
                 android:textColor="@color/text"
                 android:textSize="14sp"
                 android:textStyle="bold"
-                android:text="Hay una nueva versión disponible" />
+                android:text="@string/update_available_title" />
 
             <TextView
                 android:id="@+id/updateVersionsNew"
@@ -69,13 +69,13 @@
                 android:fontFamily="monospace"
                 android:textColor="@color/on_surface_variant"
                 android:textSize="12sp"
-                android:text="App — · Módulo —" />
+                android:text="@string/update_versions_placeholder" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Qué cambia"
+                android:text="@string/what_changes"
                 android:textColor="@color/text"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -99,7 +99,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Descargar APK de la app" />
+                android:text="@string/download_apk" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnUpdateZip"
@@ -107,7 +107,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Descargar ZIP del módulo" />
+                android:text="@string/download_zip" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnUpdateBrowser"
@@ -115,7 +115,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Abrir página de la release" />
+                android:text="@string/open_release" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -123,7 +123,7 @@
                 android:layout_marginTop="10dp"
                 android:textColor="@color/on_surface_variant"
                 android:textSize="11sp"
-                android:text="El ZIP se guarda en Downloads: ábrelo desde Magisk/KernelSU (Modules > Install from storage). El módulo incluye la app companion dentro. Requiere reiniciar para aplicar." />
+                android:text="@string/zip_note" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

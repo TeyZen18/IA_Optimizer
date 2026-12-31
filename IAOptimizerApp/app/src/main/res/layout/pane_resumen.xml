@@ -28,7 +28,7 @@
                 android:padding="8dp"
                 android:src="@drawable/ic_bolt"
                 app:tint="@color/primary"
-                android:contentDescription="IA Motors" />
+                android:contentDescription="@string/ui002" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -40,7 +40,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="IA Motors"
+                    android:text="@string/ui002"
                     android:textColor="@color/text"
                     android:textSize="@dimen/text_body"
                     android:textStyle="bold" />
@@ -50,7 +50,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Gobierna el sistema por ti"
+                    android:text="@string/ui113"
                     android:textColor="@color/text_dim"
                     android:textSize="@dimen/text_label" />
             </LinearLayout>
@@ -91,7 +91,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="¿Qué hace IA Motors?"
+                    android:text="@string/ui033"
                     android:textColor="@color/text"
                     android:textSize="@dimen/text_body"
                     android:textStyle="bold" />
@@ -100,7 +100,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="El árbol de capacidades IA Motors"
+                    android:text="@string/ui083"
                     android:textColor="@color/text_dim"
                     android:textSize="@dimen/text_label" />
             </LinearLayout>
@@ -119,12 +119,12 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_lg"
-            android:text="Medido ahora" />
+            android:text="@string/ui142" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Lecturas del último ciclo del motor. Aquí no se estima nada."
+            android:text="@string/ui135"
             android:textColor="@color/text_dim"
             android:textSize="@dimen/text_label" />
 
@@ -146,7 +146,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Satisfacción objetiva"
+                    android:text="@string/ui028"
                     android:textColor="@color/text_dim"
                     android:textSize="@dimen/text_caption" />
 
@@ -159,7 +159,7 @@
                     android:paddingEnd="@dimen/space_md"
                     android:paddingTop="3dp"
                     android:paddingBottom="3dp"
-                    android:text="En espera"
+                    android:text="@string/ui084"
                     android:textColor="@color/text"
                     android:textSize="@dimen/text_label" />
             </LinearLayout>
@@ -179,7 +179,7 @@
                 android:id="@+id/sat_target"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Objetivo — · planificador —"
+                android:text="@string/ui025"
                 android:textColor="@color/text"
                 android:textSize="@dimen/text_caption" />
 
@@ -188,7 +188,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Sin lecturas todavía"
+                android:text="@string/ui001"
                 android:textColor="@color/text_dim"
                 android:textSize="@dimen/text_label" />
         </LinearLayout>
@@ -217,7 +217,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_lg"
-            android:text="Lecturas del sistema" />
+            android:text="@string/ui134" />
 
         <LinearLayout
             android:id="@+id/live_box"
@@ -237,12 +237,12 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_lg"
-            android:text="Presupuesto de calor sostenido" />
+            android:text="@string/ui179" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Tiempo desde el inicio de una sesión intensa hasta la primera caída de seguridad, medido en este dispositivo."
+            android:text="@string/ui210"
             android:textColor="@color/text_dim"
             android:textSize="@dimen/text_label" />
 
@@ -273,7 +273,7 @@
                     android:id="@+id/heat_title"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Medido en este dispositivo"
+                    android:text="@string/ui023"
                     android:textColor="@color/text"
                     android:textSize="@dimen/text_body"
                     android:textStyle="bold" />
@@ -283,7 +283,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Aún no se ha medido ninguna sesión pesada."
+                    android:text="@string/ui048"
                     android:textColor="@color/text_dim"
                     android:textSize="@dimen/text_label" />
             </LinearLayout>
@@ -319,7 +319,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Actuación" />
+                android:text="@string/ui009" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_goal_equilibrado"
@@ -335,7 +335,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Batería" />
+                android:text="@string/ui010" />
         </com.google.android.material.button.MaterialButtonToggleGroup>
 
         <!-- [9] COMPORTAMIENTO DE INTERVENCIÓN -->
@@ -358,7 +358,7 @@
                     android:layout_height="28dp"
                     android:src="@drawable/ic_sliders"
                     app:tint="@color/secondary"
-                    android:contentDescription="Intervención" />
+                    android:contentDescription="@string/ui130" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -370,7 +370,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Comportamiento de intervención"
+                        android:text="@string/ui056"
                         android:textColor="@color/text"
                         android:textSize="@dimen/text_body"
                         android:textStyle="bold" />
@@ -379,7 +379,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Cómo actúa ante una brecha medida mientras el error sigue siendo de bajo coste."
+                        android:text="@string/ui067"
                         android:textColor="@color/text_dim"
                         android:textSize="@dimen/text_label" />
                 </LinearLayout>
@@ -451,7 +451,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Preajuste del sistema"
+                        android:text="@string/ui176"
                         android:textColor="@color/text"
                         android:textSize="@dimen/text_body"
                         android:textStyle="bold" />
@@ -461,7 +461,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Perfil activo: —"
+                        android:text="@string/ui168"
                         android:textColor="@color/text_dim"
                         android:textSize="@dimen/text_label" />
                 </LinearLayout>
@@ -481,12 +481,12 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_lg"
-            android:text="Seguridad térmica" />
+            android:text="@string/ui189" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Estado de vida del gobernador, frecuencia de intervención y aplicación efectiva del límite."
+            android:text="@string/ui092"
             android:textColor="@color/text_dim"
             android:textSize="@dimen/text_label" />
 
@@ -521,7 +521,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Estado del gobernador"
+                        android:text="@string/ui093"
                         android:textColor="@color/text"
                         android:textSize="@dimen/text_body"
                         android:textStyle="bold" />
@@ -531,7 +531,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Sin lecturas todavía"
+                        android:text="@string/ui001"
                         android:textColor="@color/text_dim"
                         android:textSize="@dimen/text_label" />
                 </LinearLayout>
@@ -580,7 +580,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Aplicación del tope"
+                        android:text="@string/ui041"
                         android:textColor="@color/text"
                         android:textSize="@dimen/text_body"
                         android:textStyle="bold" />
@@ -590,7 +590,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Sin lecturas todavía"
+                        android:text="@string/ui001"
                         android:textColor="@color/text_dim"
                         android:textSize="@dimen/text_label" />
                 </LinearLayout>
@@ -603,7 +603,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_lg"
-            android:text="Última evidencia" />
+            android:text="@string/ui227" />
 
         <LinearLayout
             android:id="@+id/evidence_card"
@@ -625,7 +625,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Sin evidencia todavía"
+                    android:text="@string/ui029"
                     android:textColor="@color/text"
                     android:textSize="@dimen/text_body"
                     android:textStyle="bold" />
@@ -663,7 +663,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_sm"
-                android:text="El motor registrará aquí su última decisión medida con antes y después."
+                android:text="@string/ui018"
                 android:textColor="@color/text_dim"
                 android:textSize="@dimen/text_caption" />
         </LinearLayout>
@@ -685,7 +685,7 @@
                 android:layout_height="32dp"
                 android:src="@drawable/ic_pulse"
                 app:tint="@color/primary"
-                android:contentDescription="Centro en vivo" />
+                android:contentDescription="@string/ui053" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -697,7 +697,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Comandos en Línea"
+                    android:text="@string/ui013"
                     android:textColor="@color/text"
                     android:textSize="@dimen/text_body"
                     android:textStyle="bold" />
@@ -706,7 +706,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Panel profesional del motor, en vivo y con gráficos"
+                    android:text="@string/ui164"
                     android:textColor="@color/text_dim"
                     android:textSize="@dimen/text_label" />
             </LinearLayout>

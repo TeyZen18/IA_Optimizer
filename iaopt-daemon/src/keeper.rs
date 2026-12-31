@@ -558,3 +558,26 @@ pub fn handle(body: &str) -> String {
     }
     status_json()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn csv_escape_comillas_comas_y_newlines() {
+        assert_eq!(csv_escape("simple"), "simple");
+        assert_eq!(csv_escape("a,b"), "\"a,b\"");
+        assert_eq!(csv_escape("a\"b"), "\"a\"\"b\"");
+        assert_eq!(csv_escape("a\nb"), "\"a\nb\"");
+        assert_eq!(csv_escape("a\rb"), "\"a\rb\"");
+    }
+
+    #[test]
+    fn jstr_escapa_comillas_barra_y_control() {
+        assert_eq!(jstr("plain"), "\"plain\"");
+        assert_eq!(jstr("a\"b\\c"), "\"a\\\"b\\\\c\"");
+        assert_eq!(jstr("a\nb"), "\"a\\nb\"");
+        assert_eq!(jstr("a\rb\tc"), "\"a\\rb\\tc\"");
+        assert_eq!(jstr("a\x01b"), "\"a\\u0001b\"");
+    }
+}

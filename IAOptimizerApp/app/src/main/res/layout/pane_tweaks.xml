@@ -21,6 +21,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="Aplicar ajustes ahora" />
+            android:text="@string/ui042" />
     </LinearLayout>
 </ScrollView>

@@ -70,7 +70,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_sm"
-            android:text="HUD en este juego"
+            android:text="@string/ui119"
             android:textColor="@color/text"
             android:textSize="@dimen/text_label" />
 

@@ -1,4 +1,6 @@
 package io.teyzen.iaoptimizer.core
+import io.teyzen.iaoptimizer.R
+import io.teyzen.iaoptimizer.core.Str
 
 import android.app.DownloadManager
 import android.content.Context
@@ -112,7 +114,7 @@ object UpdateChecker {
         val dm = context.getSystemService(DownloadManager::class.java) ?: return
         val req = DownloadManager.Request(Uri.parse(url)).apply {
             setTitle(filename)
-            setDescription("IA Optimizer")
+            setDescription(Str.get(R.string.ui126))
             setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, filename)
         }

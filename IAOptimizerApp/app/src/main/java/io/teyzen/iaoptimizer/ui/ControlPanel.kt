@@ -1,4 +1,5 @@
 package io.teyzen.iaoptimizer.ui
+import io.teyzen.iaoptimizer.core.Str
 
 import android.content.Intent
 import android.media.AudioManager
@@ -98,8 +99,11 @@ class ControlPanel(private val f: MotorsFragment) {
             CardDef("limpieza", "Limpieza de aplicaciones", "Recorte de cachés y parada de apps", R.drawable.ic_sliders)
         ),
         "Apariencia" to listOf(
-            CardDef("colores", "Esquema de colores", "Tema de la aplicación", R.drawable.ic_sliders)
-        )
+                    CardDef("colores", "Esquema de colores", "Tema de la aplicación", R.drawable.ic_sliders)
+                ),
+                "Seguridad" to listOf(
+                    CardDef("safety", "Modo seguro", "Deshacer cambios, respaldo del kernel y restablecimiento", R.drawable.ic_shield)
+                )
     )
 
     // Export/import de la copia de seguridad (SAF, sin permisos extra).
@@ -192,6 +196,7 @@ class ControlPanel(private val f: MotorsFragment) {
             "clips" -> paintClips()
             "uso" -> paintUso()
             "juegos" -> (f.childFragmentManager.findFragmentByTag("control_games") as? GameSpaceFragment)?.refreshRecorder()
+            "safety" -> paintSafety()
         }
     }
 
@@ -205,7 +210,7 @@ class ControlPanel(private val f: MotorsFragment) {
 
     private fun schedulePeriodic() {
         handler.removeCallbacks(periodic)
-        if (openKey in listOf("termico", "keeper", "fuerza", "consola", "clips", "hud", "uso")) {
+        if (openKey in listOf("termico", "keeper", "fuerza", "consola", "clips", "hud", "uso", "safety")) {
             handler.postDelayed(periodic, 3000)
         }
     }
@@ -249,6 +254,7 @@ class ControlPanel(private val f: MotorsFragment) {
             "uso" -> paintUso()
             "consola" -> paintConsola()
             "backup" -> paintBackup()
+            "safety" -> paintSafety()
             "appops" -> paintAppops()
             "limpieza" -> paintLimpieza()
             "colores" -> paintColores()
@@ -269,8 +275,8 @@ class ControlPanel(private val f: MotorsFragment) {
             list.forEach { k -> box.addView(f.knobRow(k)) }
         }
         if (title == "GPU") {
-            val gpuLine = row(box, "Frecuencia GPU en vivo", "midiendo…")
-            val utilLine = row(box, "Utilización GPU", "—")
+            val gpuLine = row(box, Str.get(R.string.ui100), "midiendo…")
+            val utilLine = row(box, Str.get(R.string.ui213), "—")
             thread {
                 val mhz = RustBridge.gpuMhz()
                 val util = try { JSONObject(StateCache.telemetry()).optInt("gpu_util", -1) } catch (e: Exception) { -1 }
@@ -283,7 +289,7 @@ class ControlPanel(private val f: MotorsFragment) {
         if (title == "Memoria") {
             val tel = Models.parseTelemetry(StateCache.telemetry())
             if (tel != null && tel.memTotalMb > 0) {
-                row(box, "RAM en uso", String.format(Locale.US, "%.0f %% de %d MB", tel.ramPct, tel.memTotalMb))
+                row(box, Str.get(R.string.ui183), String.format(Locale.US, "%.0f %% de %d MB", tel.ramPct, tel.memTotalMb))
                 if (tel.zramTotalMb > 0) row(box, "ZRAM", "${tel.zramUsedMb} / ${tel.zramTotalMb} MB")
             }
         }
@@ -294,10 +300,10 @@ class ControlPanel(private val f: MotorsFragment) {
         val thermal = StateCache.thermal()
         try {
             val o = JSONObject(thermal)
-            row(box, "Temperatura de control", String.format(Locale.US, "%.1f °C", o.optDouble("control_c", 0.0)))
+            row(box, Str.get(R.string.ui030), String.format(Locale.US, "%.1f °C", o.optDouble("control_c", 0.0)))
             row(box, "Batería / chip", String.format(Locale.US, "%.1f / %.1f °C", o.optDouble("battery_c", 0.0), o.optDouble("soc_c", 0.0)))
             row(box, "Objetivo", String.format(Locale.US, "%.1f °C", o.optDouble("target_c", 0.0)))
-            row(box, "Limitación ahora", String.format(Locale.US, "%.0f %%", o.optDouble("intensity", 0.0) * 100))
+            row(box, Str.get(R.string.ui022), String.format(Locale.US, "%.0f %%", o.optDouble("intensity", 0.0) * 100))
             row(box, "Intervenciones", o.optInt("interventions", 0).toString())
             row(box, "Estado", o.optString("note", "—"))
         } catch (e: Exception) {
@@ -331,7 +337,7 @@ class ControlPanel(private val f: MotorsFragment) {
         val box = newBox()
 
         // Batería en vivo.
-        box.addView(header("Batería"))
+        box.addView(header(Str.get(R.string.ui010)))
         val big = TextView(ctx).apply {
             text = "—"
             setTextColor(ctx.resources.getColor(R.color.primary, null))
@@ -341,8 +347,8 @@ class ControlPanel(private val f: MotorsFragment) {
         box.addView(big)
         fuerzaViews["pct"] = big
         fuerzaViews["state"] = row(box, "Estado", "—").second
-        fuerzaViews["stuck"] = row(box, "Entrada de corriente", "—").second
-        fuerzaViews["ma"] = row(box, "Consumo ahora", "—").second
+        fuerzaViews["stuck"] = row(box, Str.get(R.string.ui086), "—").second
+        fuerzaViews["ma"] = row(box, Str.get(R.string.ui062), "—").second
         fuerzaViews["temp"] = row(box, "Temperatura", "—").second
         fuerzaViews["volt"] = row(box, "Voltaje", "—").second
 
@@ -365,7 +371,7 @@ class ControlPanel(private val f: MotorsFragment) {
         }
         box.addView(bypSwitch)
         fuerzaViews["byp_switch"] = bypSwitch
-        val nodeRow = row(box, "Nodo de carga", "—")
+        val nodeRow = row(box, Str.get(R.string.ui156), "—")
         fuerzaViews["byp_node"] = nodeRow.second
         val sliderVal = TextView(ctx).apply {
             text = "Umbral: —"
@@ -410,7 +416,7 @@ class ControlPanel(private val f: MotorsFragment) {
                 ui { showBypassDiagnose(r) }
             }
         })
-        fuerzaViews["safety_state"] = row(box, "Temporizador de seguridad", "—").second
+        fuerzaViews["safety_state"] = row(box, Str.get(R.string.ui208), "—").second
         box.addView(hint("Protección del vendor que corta la carga tras muchas horas enchufado. Si la carga se detiene con el cargador puesto, puede haber expirado: reinícialo aquí. Con el límite de carga activo, el módulo lo gestiona solo y lo restaura al apagarlo."))
         box.addView(button("Resetear temporizador de carga") {
             it.isEnabled = false
@@ -482,7 +488,7 @@ class ControlPanel(private val f: MotorsFragment) {
         }
         box.addView(smartSwitch)
         fuerzaViews["smart_switch"] = smartSwitch
-        fuerzaViews["smart_state"] = row(box, "Rutina aprendida", "—").second
+        fuerzaViews["smart_state"] = row(box, Str.get(R.string.ui186), "—").second
 
         updateFuerza()
     }
@@ -748,21 +754,21 @@ class ControlPanel(private val f: MotorsFragment) {
         box.addView(refresh)
         keeperViews["refresh_slider"] = refresh
 
-        val tempRow = row(box, "Temperatura de batería", "—")
+        val tempRow = row(box, Str.get(R.string.ui207), "—")
         keeperViews["temp"] = tempRow.second
-        val pctRow = row(box, "Batería", "—")
+        val pctRow = row(box, Str.get(R.string.ui010), "—")
         keeperViews["pct"] = pctRow.second
         val chargeRow = row(box, "Cargando", "—")
         keeperViews["charging"] = chargeRow.second
-        val actionRow = row(box, "Acción actual", "—")
+        val actionRow = row(box, Str.get(R.string.ui035), "—")
         keeperViews["action"] = actionRow.second
         val nodeRow = row(box, "Nodo / actuador", "—")
         keeperViews["node"] = nodeRow.second
-        val sinceRow = row(box, "Último cambio", "—")
+        val sinceRow = row(box, Str.get(R.string.ui228), "—")
         keeperViews["since"] = sinceRow.second
-        val pauseInfo = row(box, "Pausa configurada", "—")
+        val pauseInfo = row(box, Str.get(R.string.ui166), "—")
         keeperViews["pause_info"] = pauseInfo.second
-        val heatInfo = row(box, "Modo calor configurado", "—")
+        val heatInfo = row(box, Str.get(R.string.ui146), "—")
         keeperViews["heat_info"] = heatInfo.second
         val hist = TextView(ctx).apply {
             text = "Sin cambios aún."
@@ -835,7 +841,7 @@ class ControlPanel(private val f: MotorsFragment) {
                 (keeperViews["action"] as? TextView)?.text = when (k.optString("action")) {
                     "bypass" -> "Carga directa activa"
                     "pausa" -> "Carga pausada"
-                    else -> "En espera"
+                    else -> Str.get(R.string.ui084)
                 }
                 (keeperViews["node"] as? TextView)?.text =
                     k.optString("node").ifEmpty { "—" }
@@ -890,7 +896,7 @@ class ControlPanel(private val f: MotorsFragment) {
             sb.append("Sin datos de diagnóstico.")
         }
         androidx.appcompat.app.AlertDialog.Builder(ctx)
-            .setTitle("Diagnóstico de nodos de carga")
+            .setTitle(Str.get(R.string.ui080))
             .setMessage(sb.toString())
             .setPositiveButton("Cerrar", null)
             .show()
@@ -906,7 +912,7 @@ class ControlPanel(private val f: MotorsFragment) {
                 val r2 = RustBridge.setResolution(f.lastResolution)
                 val d = RustBridge.displayJson()
                 ui {
-                    toast(listOf(r1, r2).firstOrNull { it.isNotBlank() } ?: "sin conexión")
+                    toast(listOf(r1, r2).firstOrNull { it.isNotBlank() } ?: Str.get(R.string.ui004))
                     f.paintPantalla(d)
                 }
             }
@@ -937,7 +943,7 @@ class ControlPanel(private val f: MotorsFragment) {
 
     private fun paintRed() {
         val box = newBox()
-        val speed = row(box, "Velocidad ahora", "midiendo…")
+        val speed = row(box, Str.get(R.string.ui214), "midiendo…")
         thread {
             val r = RustBridge.http("/api/tools/net")
             val txt = try {
@@ -976,7 +982,7 @@ class ControlPanel(private val f: MotorsFragment) {
             val r = RustBridge.quick("${kind}_${if (on) "on" else "off"}", "")
             val blocked = r.contains("\"blocked\":true")
             val detail = try { JSONObject(r).optString("detail", "") } catch (e: Exception) { "" }
-            ui { toast(if (blocked) "IA Motors gestiona esto: apágala para cambiarlo" else detail.ifEmpty { "sin conexión" }) }
+            ui { toast(if (blocked) "IA Motors gestiona esto: apágala para cambiarlo" else detail.ifEmpty { Str.get(R.string.ui004) }) }
         }
     }
 
@@ -1190,7 +1196,7 @@ class ControlPanel(private val f: MotorsFragment) {
                 row(box, title, body)
             }
         }
-        box.addView(header("Avisos del kernel"))
+        box.addView(header(Str.get(R.string.ui047)))
         val warns = try { JSONObject(StateCache.warnings()).optJSONArray("warnings") } catch (e: Exception) { null }
         if (warns == null || warns.length() == 0) {
             box.addView(hint("Sin avisos: todos los controles usados son accesibles."))
@@ -1200,6 +1206,85 @@ class ControlPanel(private val f: MotorsFragment) {
                 row(box, Labels.choice("", w.optString("path"), w.optString("path").substringAfterLast('/')), w.optString("kind"))
             }
         }
+    }
+
+    private fun paintSafety() {
+        val box = newBox()
+        val r = runCatching {
+            JSONObject(RustBridge.safetyAction("{\"action\":\"status\"}"))
+        }.getOrNull()
+        if (r == null) {
+            box.addView(hint("Sin respuesta del daemon; no se puede consultar la seguridad."))
+            return
+        }
+        val safe = r.optBoolean("safe_mode", false)
+        val pending = r.optBoolean("pending", false)
+        val last = r.optJSONObject("last")
+        val lastUndo = r.optJSONObject("last_undo")
+        box.addView(hint(Str.get(R.string.safety_desc)))
+        row(box, Str.get(R.string.safety_status), if (safe) Str.get(R.string.safety_active) else Str.get(R.string.safety_inactive))
+        row(box, Str.get(R.string.safety_pending), if (pending) Str.get(R.string.safety_pending_yes) else Str.get(R.string.safety_pending_no))
+        if (last != null) {
+            row(box, Str.get(R.string.safety_last), "${last.optString("reason")} · ${formatTime(last.optLong("created", 0L))}")
+            row(box, Str.get(R.string.safety_nodes), last.optInt("count", 0).toString())
+            row(box, Str.get(R.string.safety_profile), last.optString("profile"))
+        } else {
+            row(box, Str.get(R.string.safety_last), Str.get(R.string.safety_last_none))
+        }
+        if (lastUndo != null) {
+            row(box, Str.get(R.string.safety_last_undo), formatTime(lastUndo.optLong("created", 0L)))
+        } else {
+            row(box, Str.get(R.string.safety_last_undo), Str.get(R.string.safety_no_undo))
+        }
+        box.addView(button(Str.get(R.string.safety_undo)) { _ ->
+                    thread {
+                        val rr = RustBridge.undoSafety()
+                        val ok = rr.contains("\"ok\":true")
+                        ui {
+                            toast(if (ok) Str.get(R.string.safety_undo_ok) else Str.get(R.string.safety_undo_err))
+                            f.refresh()
+                        }
+                    }
+                })
+                box.addView(button(if (safe) Str.get(R.string.safety_safe_off) else Str.get(R.string.safety_safe_on)) { _ ->
+                    thread {
+                        val rr = RustBridge.setSafeMode(!safe)
+                        val ok = rr.contains("\"ok\":true")
+                        ui {
+                            toast(if (ok) Str.get(R.string.safety_status) else Str.get(R.string.safety_undo_err))
+                            f.refresh()
+                        }
+                    }
+                })
+                box.addView(button(Str.get(R.string.safety_reset)) { _ ->
+                    androidx.appcompat.app.AlertDialog.Builder(ctx)
+                        .setTitle(Str.get(R.string.safety_reset))
+                        .setMessage(Str.get(R.string.safety_reset_confirm))
+                        .setPositiveButton(Str.get(R.string.safety_reset), { _, _ ->
+                            thread {
+                                val rr = RustBridge.resetSafety()
+                                                        val ok = rr.contains("\"ok\":true")
+                                                        val all = rr.contains("\"all_nodes_ok\":true")
+                                                        ui {
+                                                            val msg = when {
+                                                                !ok -> Str.get(R.string.safety_reset_err)
+                                                                !all -> Str.get(R.string.safety_reset_warn)
+                                                                else -> Str.get(R.string.safety_reset_done)
+                                                            }
+                                                            toast(msg)
+                                                            f.refresh()
+                                                        }
+                            }
+                        })
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show()
+                })
+        box.addView(hint(Str.get(R.string.safety_hint)))
+    }
+
+    private fun formatTime(ts: Long): String {
+        if (ts <= 0L) return "—"
+        return java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", java.util.Locale.getDefault()).format(java.util.Date(ts))
     }
 
     private fun paintBackup() {

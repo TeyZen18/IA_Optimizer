@@ -1,4 +1,5 @@
 package io.teyzen.iaoptimizer.ui
+import io.teyzen.iaoptimizer.core.Str
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -56,7 +57,7 @@ class GameSpaceFragment : Fragment(), io.teyzen.iaoptimizer.VisibleTab {
                     binding.btnRecord.isEnabled = true
                     if (!ok) {
                         val detail = try { org.json.JSONObject(r).optString("detail", "") } catch (e: Exception) { "" }
-                        Toast.makeText(requireContext(), detail.ifEmpty { "Sin conexión con el motor" }, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(requireContext(), detail.ifEmpty { Str.get(R.string.ui194) }, Toast.LENGTH_SHORT).show()
                     }
                     refreshRecorder()
                 }
@@ -104,7 +105,7 @@ class GameSpaceFragment : Fragment(), io.teyzen.iaoptimizer.VisibleTab {
     /** Guarda el perfil del juego y lo aplica al daemon. */
     private fun applyProfile(app: AppInfo, profile: String) {
         if (aiActive) {
-            Toast.makeText(requireContext(), "IA Motors está activa: apágala en Inicio para fijar perfiles manuales", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), Str.get(R.string.ui124), Toast.LENGTH_SHORT).show()
             return
         }
         thread {
@@ -131,7 +132,7 @@ class GameSpaceFragment : Fragment(), io.teyzen.iaoptimizer.VisibleTab {
             }
         }
         if (!AppRepository.launch(requireContext(), app.packageName)) {
-            Toast.makeText(requireContext(), "No se pudo abrir la app", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), Str.get(R.string.ui155), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -139,7 +140,7 @@ class GameSpaceFragment : Fragment(), io.teyzen.iaoptimizer.VisibleTab {
         if (on) {
             if (!HudController.canOverlay(requireContext())) {
                 HudController.requestOverlay(requireContext())
-                Toast.makeText(requireContext(), "Concede el permiso de superposición", Toast.LENGTH_LONG).show()
+                Toast.makeText(requireContext(), Str.get(R.string.ui059), Toast.LENGTH_LONG).show()
                 return
             }
             HudController.start(requireContext(), app.packageName)
@@ -171,16 +172,16 @@ class GameSpaceFragment : Fragment(), io.teyzen.iaoptimizer.VisibleTab {
             view?.post {
                 if (_binding == null) return@post
                 if (o == null) {
-                    binding.recStatus.text = "Sin conexión con el motor."
+                    binding.recStatus.text = Str.get(R.string.ui195)
                     return@post
                 }
                 recording = o.optBoolean("recording", false)
                 val elapsed = o.optInt("elapsed_s", 0)
-                binding.btnRecord.text = if (recording) "Detener grabación (${elapsed} s)" else "Grabar sesión"
+                binding.btnRecord.text = if (recording) "Detener grabación (${elapsed} s)" else Str.get(R.string.ui116)
                 binding.recStatus.text = if (recording) {
                     "Grabando ${o.optString("package")} · ${elapsed} s · se detiene sola al salir del juego."
                 } else {
-                    "Graba FPS reales y telemetría del juego en primer plano."
+                    Str.get(R.string.ui115)
                 }
                 val sessions = o.optJSONArray("sessions")
                 val count = sessions?.length() ?: 0

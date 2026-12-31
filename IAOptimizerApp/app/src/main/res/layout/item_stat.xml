@@ -10,7 +10,7 @@
         android:id="@+id/statLabel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Carga de CPU"
+        android:text="@string/ui012"
         android:textColor="@color/text_dim"
         android:textSize="@dimen/text_caption" />
 

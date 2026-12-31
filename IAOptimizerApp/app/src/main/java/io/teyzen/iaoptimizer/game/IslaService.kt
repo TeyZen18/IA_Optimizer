@@ -1,4 +1,5 @@
 package io.teyzen.iaoptimizer.game
+import io.teyzen.iaoptimizer.core.Str
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -99,8 +100,8 @@ class IslaService : Service() {
         )
         val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CHANNEL)
         else @Suppress("DEPRECATION") Notification.Builder(this)
-        b.setContentTitle("Isla dinámica activa")
-            .setContentText("FPS y temperatura en vivo")
+        b.setContentTitle(Str.get(R.string.ui131))
+            .setContentText(Str.get(R.string.ui098))
             .setSmallIcon(R.drawable.ic_pulse)
             .setOngoing(true)
             .setContentIntent(open)

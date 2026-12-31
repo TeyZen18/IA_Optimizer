@@ -208,7 +208,13 @@ object RustBridge {
     fun repairJson(): String = http("/api/repair").ifEmpty { rootCommand("repair") }
     fun repairApply(fix: String): String =
         post("/api/repair", JSONObject().put("fix", fix).toString())
-            .ifEmpty { rootCommand("repair-apply", fix) }
+    fun safetyJson(): String = post("/api/safety", "{\"action\":\"status\"}").ifEmpty { rootCommand("state") }
+    fun safetyAction(body: String): String =
+        post("/api/safety", body).ifEmpty { rootCommand("safety", body) }
+    fun undoSafety(): String = safetyAction("{\"action\":\"undo\"}")
+    fun resetSafety(): String = safetyAction("{\"action\":\"reset\"}")
+    fun setSafeMode(enabled: Boolean): String =
+        safetyAction("{\"action\":\"safe_mode\",\"enabled\":$enabled}")
     fun audioJson(): String = http("/api/audio").ifEmpty { rootCommand("audio") }
     fun commandCenterJson(): String =
         http("/api/command_center").ifEmpty { rootCommand("command-center") }

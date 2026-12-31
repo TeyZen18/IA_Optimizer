@@ -135,7 +135,7 @@ fn apply_value(st: &State, path: &str, value: &str, why: &str) -> bool {
 
 /// Restaura los límites de fábrica de frecuencia. El perfil balanceado no
 /// sube un techo que estaba limitado, así que se hace explícitamente.
-fn restore_factory_freqs(st: &State) {
+pub(crate) fn restore_factory_freqs(st: &State) {
     let knobs = st.probe().scan();
     for k in &knobs {
         if !k.writable {

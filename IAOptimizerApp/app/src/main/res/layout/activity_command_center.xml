@@ -33,7 +33,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginStart="@dimen/space_sm"
-            android:text="Comandos en Línea"
+            android:text="@string/ui013"
             android:textColor="@color/primary"
             android:textSize="@dimen/text_title"
             android:textStyle="bold" />
@@ -59,7 +59,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
-                android:text="EN VIVO"
+                android:text="@string/ui081"
                 android:textColor="@color/primary"
                 android:textSize="@dimen/text_label"
                 android:textStyle="bold" />
@@ -105,7 +105,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Satisfacción objetiva"
+                        android:text="@string/ui028"
                         android:textColor="@color/text_dim"
                         android:textSize="@dimen/text_caption" />
 
@@ -137,7 +137,7 @@
                     android:id="@+id/cc_sat_target"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Objetivo —"
+                    android:text="@string/ui159"
                     android:textColor="@color/text"
                     android:textSize="@dimen/text_caption" />
 
@@ -150,7 +150,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Tendencia de satisfacción de esta sesión de observación"
+                    android:text="@string/ui209"
                     android:textColor="@color/text_dim"
                     android:textSize="@dimen/text_label" />
             </LinearLayout>
@@ -167,7 +167,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Predicción térmica del motor"
+                    android:text="@string/ui178"
                     android:textColor="@color/text"
                     android:textSize="@dimen/text_body"
                     android:textStyle="bold" />
@@ -232,7 +232,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Convergencia del error de predicción"
+                    android:text="@string/ui065"
                     android:textColor="@color/text"
                     android:textSize="@dimen/text_body"
                     android:textStyle="bold" />
@@ -258,7 +258,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_lg"
-                android:text="Conocimiento por clúster" />
+                android:text="@string/ui061" />
 
             <LinearLayout
                 android:id="@+id/cc_knowledge"
@@ -278,7 +278,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Exploración y plan de control"
+                    android:text="@string/ui097"
                     android:textColor="@color/text"
                     android:textSize="@dimen/text_body"
                     android:textStyle="bold" />
@@ -316,7 +316,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Cobertura verificada: —"
+                    android:text="@string/ui055"
                     android:textColor="@color/text_dim"
                     android:textSize="@dimen/text_label" />
             </LinearLayout>
@@ -327,7 +327,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_lg"
-                android:text="Auditoría de bucles" />
+                android:text="@string/ui045" />
 
             <GridLayout
                 android:id="@+id/cc_audit"
@@ -342,7 +342,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_lg"
-                android:text="Propiedad de los límites" />
+                android:text="@string/ui181" />
 
             <LinearLayout
                 android:id="@+id/cc_ownership"
@@ -356,7 +356,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_md"
                 android:gravity="center"
-                android:text="Conectando con el motor…"
+                android:text="@string/ui060"
                 android:textColor="@color/text_dim"
                 android:textSize="@dimen/text_label" />
         </LinearLayout>

@@ -10,7 +10,7 @@
         android:id="@+id/diagSearch"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Buscar en el diario"
+        android:hint="@string/ui050"
         android:importantForAutofill="no"
         android:inputType="text" />
 

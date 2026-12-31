@@ -53,7 +53,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="18dp"
-        android:text="GRABADORA DE SESIONES"
+        android:text="@string/ui108"
         android:textColor="@color/primary"
         android:textSize="12sp"
         android:textStyle="bold"
@@ -64,7 +64,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:text="Graba FPS reales y telemetría del juego en primer plano."
+        android:text="@string/ui115"
         android:textColor="@color/on_surface_variant"
         android:textSize="12sp" />
 
@@ -73,7 +73,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:text="Grabar sesión" />
+        android:text="@string/ui116" />
 
     <LinearLayout
         android:id="@+id/rec_list"

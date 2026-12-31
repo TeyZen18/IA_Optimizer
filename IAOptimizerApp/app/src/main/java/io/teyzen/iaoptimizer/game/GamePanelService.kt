@@ -1,4 +1,5 @@
 package io.teyzen.iaoptimizer.game
+import io.teyzen.iaoptimizer.core.Str
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -154,8 +155,8 @@ class GamePanelService : Service() {
         )
         val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CHANNEL)
         else @Suppress("DEPRECATION") Notification.Builder(this)
-        b.setContentTitle("Panel de juego activo")
-            .setContentText("Desliza el asa del borde dentro de tus juegos")
+        b.setContentTitle(Str.get(R.string.ui162))
+            .setContentText(Str.get(R.string.ui079))
             .setSmallIcon(R.drawable.ic_games)
             .setOngoing(true)
             .setContentIntent(open)
@@ -416,7 +417,7 @@ class GamePanelService : Service() {
         gpuView = teleRow(tele, "GPU")
         tempView = teleRow(tele, "Temperatura")
         ramView = teleRow(tele, "RAM")
-        batView = teleRow(tele, "Batería")
+        batView = teleRow(tele, Str.get(R.string.ui010))
         profileView = teleRow(tele, "Perfil")
         body.addView(tele)
 
@@ -441,7 +442,7 @@ class GamePanelService : Service() {
         val chipRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
         listOf(
             "fps" to "FPS", "cpu" to "CPU", "gpu" to "GPU", "temp" to "Temp",
-            "ram" to "RAM", "bat" to "Batería", "profile" to "Perfil"
+            "ram" to "RAM", "bat" to Str.get(R.string.ui010), "profile" to "Perfil"
         ).forEach { (k, label) ->
             val chip = TextView(ctx).apply {
                 text = label
@@ -539,7 +540,7 @@ class GamePanelService : Service() {
                             android.widget.Toast.makeText(
                                 this@GamePanelService,
                                 when {
-                                    v == 0 -> "Límite de FPS retirado"
+                                    v == 0 -> Str.get(R.string.ui137)
                                     applied -> "Límite de FPS aplicado al juego"
                                     else -> "Esta ROM no permite limitar los FPS de este juego"
                                 },
