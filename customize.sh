@@ -7,10 +7,9 @@ APK="$MODPATH/system/app/IAOptimizer/IAOptimizer.apk"
 PROP="$MODPATH/module.prop"
 
 ui_print " "
-ui_print "  ╻ ╻┏━┓   ┏━┓┏━┓┏┳┓┏━┓┏━┓┏━╸┏━┓╻ ╻"
-ui_print "  ┣┳┫┣┳┛   ┃ ┃┣━┫┃┃┃┣┳┛┣━┫┃  ┣┳┛┗┳┛"
-ui_print "  ╹╹╹╹╹    ┗━┛╹ ╹╹ ╹╹╹╸╹ ╹┗━╸╹╹╸ ╹ "
-ui_print "  Adaptive optimizer by TeyZen"
+ui_print "  IA OPTIMIZER"
+ui_print "  Optimizador de rendimiento y bateria"
+ui_print "  por TeyZen"
 ui_print " "
 
 # Algunos gestores ejecutan este script antes de terminar de extraer; esperar
